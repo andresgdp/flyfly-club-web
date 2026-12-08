@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.env*
+# raw client material and research (large / private study)
+MATERIAL/
+MATERIAL.zip
+FLY FLY  20-11-26/
+referencias/
+images/
+src/assets/destinos/raw/
+# encoded clips not used by the site yet
+public/video/*
+!public/video/cabina-movimiento*
+# internal working docs (repo is public for the Pages demo)
+DOC FASE 1.md
+docs/
+.impeccable/
+PRODUCT.md

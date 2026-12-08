@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import salaDia from '../assets/espacio/sala.webp';
+import salaNoche from '../assets/espacio/sala-violeta.webp';
+import { contact } from '../data/site';
+---
+<section class="lounge" id="sala" aria-labelledby="sala-title">
+  <div class="inner">
+    <div class="copy">
+      <h2 id="sala-title">Una sala para quedarse</h2>
+      <p class="lead">Entre vuelo y vuelo, la sala es para comer, conversar y ver despegar a los demás. Mesas, sillas tapizadas, el mapa del mundo en la pared y la luz que cambia cuando cae la tarde.</p>
+
+      <div class="cowork">
+        <h3>Coworking</h3>
+        <p>¿Buscas un lugar para trabajar? Pregúntanos por el coworking.</p>
+        <a href={contact.whatsapp} target="_blank" rel="noopener">Preguntar por WhatsApp <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <figure class="compare" style="--cut: 50%">
+      <Image class="day" src={salaDia} alt="La sala de Fly Fly con luz cálida: mesas redondas, sillas grises y un mapa del mundo en la pared" widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 60vw" />
+      <Image class="night" src={salaNoche} alt="La misma sala con la iluminación violeta de la noche" widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 60vw" />
+      <span class="handle" aria-hidden="true"></span>
+      <label class="visually-hidden" for="sala-range">Pasar de la luz de día a la luz de noche</label>
+      <input id="sala-range" type="range" min="0" max="100" value="50" />
+      <figcaption><span>Tarde</span><span>Noche</span></figcaption>
+    </figure>
+  </div>
+
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.lounge .compare').forEach((fig) => {
+    const input = fig.querySelector<HTMLInputElement>('input');
+    if (!input) return;
+    const set = () => fig.style.setProperty('--cut', `${input.value}%`);
+    input.addEventListener('input', set);
+    set();
+  });
+</script>
+
+<style>
+  .lounge {
+    position: relative; color: #fff; padding: clamp(5rem, 10vw, 9rem) var(--gutter); overflow: hidden;
+    background: radial-gradient(80% 70% at 85% 20%, rgb(123 47 247 / .55), transparent 60%), radial-gradient(60% 60% at 10% 90%, rgb(216 47 192 / .35), transparent 60%), #14063f;
+  }
+  .inner { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  h2 { margin: 0 0 1.5rem; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(2.5rem, 4.6vw, 4.6rem); line-height: .88; overflow-wrap: anywhere; letter-spacing: -.03em; }
+  .lead { margin: 0 0 2.5rem; font-size: 1.12rem; line-height: 1.6; color: rgb(255 255 255 / .82); max-width: 32rem; }
+  .cowork { border-top: 1px solid rgb(255 255 255 / .22); padding-top: 1.5rem; max-width: 30rem; }
+  h3 { margin: 0 0 .5rem; font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 800; text-transform: uppercase; font-size: 1.5rem; color: var(--pink); }
+  .cowork p { margin: 0 0 1rem; line-height: 1.55; color: rgb(255 255 255 / .8); }
+  .cowork a { color: #fff; font-weight: 700; text-decoration-color: var(--pink); text-underline-offset: .3em; }
+  .cowork a:hover { color: var(--pink); }
+
+  .compare { position: relative; margin: 0; aspect-ratio: 3 / 2; border-radius: var(--radius-page); overflow: hidden; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7); }
+  .compare :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .compare :global(.night) { clip-path: inset(0 0 0 var(--cut)); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; background: #fff; translate: -1px 0; pointer-events: none; }
+  .handle::after { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 6px 20px rgb(0 0 0 / .35); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6' fill='none' stroke='%230600ab' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 22px; background-position: center; background-repeat: no-repeat; }
+  .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .compare input:focus-visible ~ figcaption { outline: 2px solid var(--pink); outline-offset: 4px; }
+  .compare:has(input:focus-visible) .handle::after { outline: 3px solid var(--pink); outline-offset: 3px; }
+  figcaption { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; justify-content: space-between; pointer-events: none; }
+  figcaption span { font-family: var(--f-data); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: rgb(0 3 61 / .6); padding: .35rem .6rem; border-radius: 6px; }
+
+
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } }
+</style>

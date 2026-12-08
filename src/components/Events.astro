@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import salon from '../assets/espacio/salon-violeta.webp';
+import { contact } from '../data/site';
+const kinds = ['Cumpleaños', 'Eventos empresariales', 'Celebraciones familiares', 'Encuentros especiales'];
+const reviews = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Fly Fly Club ' + contact.address);
+---
+<section class="events" id="eventos" aria-labelledby="ev-title">
+  <figure class="photo">
+    <Image src={salon} alt="El salón de Fly Fly con pantalla de proyección, mesas y luz violeta, listo para un evento" widths={[800, 1400, 2200]} sizes="(max-width: 900px) 100vw, 55vw" />
+  </figure>
+  <div class="copy">
+    <h2 id="ev-title">Celebra en pleno vuelo</h2>
+    <p class="lead">Reserva el espacio, los simuladores y la gastronomía para tu grupo.</p>
+    <ul class="kinds">
+      {kinds.map((k) => <li>{k}</li>)}
+    </ul>
+    <div class="actions">
+      <a class="btn" href={contact.whatsapp} target="_blank" rel="noopener">Cotizar mi evento</a>
+      <a class="rating" href={reviews} target="_blank" rel="noopener">
+        <span class="score">4,5<span class="visually-hidden"> de 5 estrellas,</span></span>
+        <span class="src">8 reseñas en Google</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .events { background: var(--paper); color: var(--ink-deep); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: stretch; }
+  .photo { margin: 0; min-height: clamp(380px, 46vw, 720px); position: relative; }
+  .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .copy { padding: clamp(3rem, 7vw, 7rem) var(--gutter); align-self: center; }
+  h2 { margin: 0 0 1.5rem; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: .88; letter-spacing: -.03em; color: var(--ink); }
+  .lead { margin: 0 0 2rem; font-size: 1.1rem; line-height: 1.55; color: var(--ink-soft); max-width: 30rem; }
+  .kinds { list-style: none; margin: 0 0 2.5rem; padding: 0; border-top: 1px solid var(--rule); }
+  .kinds li { display: flex; gap: 1rem; align-items: baseline; padding: .9rem 0; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
+  .actions { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: center; }
+  .btn { display: inline-flex; align-items: center; text-decoration: none; font-weight: 750; color: #fff; background: var(--ink); padding: 1rem 1.6rem; border-radius: 999px; transition: background-color .4s var(--ease-out), transform .4s var(--ease-out); }
+  .btn:hover { background: var(--magenta); transform: translateY(-2px); }
+  .rating { display: grid; grid-template-columns: auto auto; column-gap: .6rem; align-items: center; text-decoration: none; color: var(--ink-deep); }
+  .score { grid-row: span 2; font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 880; font-size: 2.4rem; line-height: 1; color: var(--ink); }
+  .src { font-size: .85rem; color: var(--ink-soft); text-decoration: underline; text-underline-offset: .2em; }
+  .rating:hover .src { color: var(--ink); }
+  @media (max-width: 900px) { .events { grid-template-columns: 1fr; } .photo { min-height: 320px; } }
+</style>

@@ -1,0 +1,243 @@
+---
+import { Image } from 'astro:assets';
+import fachada from '../assets/espacio/fachada.webp';
+import { contact, hours } from '../data/site';
+const q = encodeURIComponent(contact.address);
+const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+const embed = `https://www.google.com/maps?q=${q}&output=embed`;
+// Calles reales (OpenStreetMap), rotadas 180° para que la manzana quede como en la pieza de marca. Ver src/data/mapa-granada.json
+import map from '../data/mapa-granada.json';
+import { LOGO_D, LOGO_VIEWBOX } from '../data/logo';
+const [bx, by] = map.blockC;
+---
+<section class="locate" id="como-llegar" aria-labelledby="loc-title">
+  <div class="inner">
+    <div class="copy">
+      <h2 id="loc-title">Tu pista de despegue</h2>
+
+      <div class="addr">
+        <p class="label" id="addr-label">Dirección</p>
+        <button class="address" type="button" data-copy={contact.address} aria-describedby="addr-label addr-status">
+          <span>Calle 17 N #9N-63</span>
+          <span class="city">Barrio Granada · Cali</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <p class="status" id="addr-status" role="status" aria-live="polite">Toca para copiar</p>
+      </div>
+
+      <div class="ctas">
+        <a class="btn" href={dirUrl} target="_blank" rel="noopener">Cómo llegar</a>
+        <button class="ghost" type="button" data-map={embed}>Ver mapa aquí</button>
+      </div>
+
+      <dl class="hours">
+        {hours.map((h) => (
+          <div><dt>{h.days}</dt><dd>{h.open} – {h.close}</dd></div>
+        ))}
+      </dl>
+      <p class="tel">¿Dudas? <a href={contact.phoneHref}>{contact.phoneDisplay}</a></p>
+    </div>
+
+    <div class="viewport" style={`--len:${map.routeLen}`}>
+      <div class="mapcard" data-tilt>
+        <svg class="layer base" viewBox={`0 0 ${map.w} ${map.h}`} role="img" aria-labelledby="map-desc">
+          <desc id="map-desc">Mapa ilustrado de la zona: Fly Fly Club queda sobre la Calle 17 Norte, en la manzana entre la Avenida 9 Norte y la Avenida 9A Norte, cerca de la Avenida 8 Norte.</desc>
+          <defs>
+            <linearGradient id="road-ink" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff8fe6" /><stop offset=".5" stop-color="#e2c4ff" /><stop offset="1" stop-color="#7ff2ff" />
+            </linearGradient>
+            <g id="roads" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              {map.roads.map((r) => <path d={r.d} />)}
+            </g>
+            <mask id="roads-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={map.w} height={map.h}>
+              <use href="#roads" stroke="#fff" stroke-width="27" />
+              <use href="#roads" stroke="#000" stroke-width="23.5" />
+            </mask>
+          </defs>
+          <rect width={map.w} height={map.h} fill="url(#road-ink)" mask="url(#roads-mask)" />
+          <g class="hits">
+            {map.roads.filter((r) => r.name).map((r) => <path d={r.d} data-name={r.name} />)}
+          </g>
+          <g class="labels">
+            {map.labels.map((l, i) => (
+              <>
+                <path id={`lbl-${i}`} d={l.d} fill="none" />
+                <text dy="4.5"><textPath href={`#lbl-${i}`} startOffset="50%" text-anchor="middle">{l.text}</textPath></text>
+              </>
+            ))}
+          </g>
+        </svg>
+        <svg class="layer top" viewBox={`0 0 ${map.w} ${map.h}`} aria-hidden="true">
+          <defs>
+            <filter id="beam-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          </defs>
+          <a href={dirUrl} target="_blank" rel="noopener" class="venue" tabindex="-1">
+            <path class="block" d={map.block} />
+            <svg x={bx - 30} y={by - 23} width="60" height="47" viewBox={LOGO_VIEWBOX}><path fill="#fff" d={LOGO_D} /></svg>
+          </a>
+          <path class="trail" d={map.route} pathLength={map.routeLen} />
+          <path class="beam" d={map.route} pathLength={map.routeLen} filter="url(#beam-glow)" />
+          <circle class="origin" cx={map.start[0]} cy={map.start[1]} r="7" />
+          <g class="door" transform={`translate(${map.venue[0]} ${map.venue[1]})`}>
+            <circle class="ring" r="16" /><circle class="dot" r="6" />
+          </g>
+        </svg>
+        <p class="tip" aria-hidden="true"></p>
+        <p class="osm">Calles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener license">OpenStreetMap</a></p>
+      </div>
+      <figure class="facade">
+        <Image src={fachada} alt="Fachada de Fly Fly: muro negro con el logo iluminado y la puerta de vidrio" widths={[400, 700]} sizes="(max-width: 900px) 40vw, 18vw" />
+        <figcaption>Busca el logo iluminado</figcaption>
+      </figure>
+      <div class="map" hidden></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountTilt } from '../scripts/tilt';
+  const root = document.querySelector<HTMLElement>('.locate');
+  if (root) {
+    const btn = root.querySelector<HTMLButtonElement>('.address');
+    const status = root.querySelector<HTMLElement>('.status');
+    btn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy || '');
+        if (status) status.textContent = 'Dirección copiada';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.classList.remove('copied'); if (status) status.textContent = 'Toca para copiar'; }, 2400);
+      } catch {
+        if (status) status.textContent = 'No se pudo copiar; selecciónala manualmente';
+      }
+    });
+    const mapBtn = root.querySelector<HTMLButtonElement>('[data-map]');
+    const map = root.querySelector<HTMLElement>('.map');
+    mapBtn?.addEventListener('click', () => {
+      if (!map) return;
+      if (!map.firstChild) {
+        const f = document.createElement('iframe');
+        f.src = mapBtn.dataset.map || '';
+        f.title = 'Mapa de Google con la ubicación de Fly Fly Club';
+        f.loading = 'lazy';
+        f.referrerPolicy = 'no-referrer-when-downgrade';
+        map.append(f);
+      }
+      const open = map.hidden;
+      map.hidden = !open;
+      root.classList.toggle('map-open', open);
+      mapBtn.textContent = open ? 'Ver ruta' : 'Ver mapa aquí';
+    });
+    // street names on hover
+    const card = root.querySelector<HTMLElement>('.mapcard');
+    const tip = root.querySelector<HTMLElement>('.tip');
+    const hits = [...root.querySelectorAll<SVGPathElement>('.hits path')];
+    let hot = '';
+    const setHot = (name: string) => {
+      if (name === hot) return; hot = name;
+      hits.forEach((h) => h.classList.toggle('on', h.dataset.name === name));
+      if (tip) { tip.textContent = name; tip.classList.toggle('show', !!name); }
+    };
+    card?.addEventListener('pointermove', (e) => {
+      const t = (e.target as Element).closest?.('.hits path') as SVGPathElement | null;
+      setHot(t?.dataset.name ?? '');
+      if (tip && card) { const r = card.getBoundingClientRect(); tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`; }
+    });
+    card?.addEventListener('pointerleave', () => setHot(''));
+    if (card) mountTilt(card, card, { maxY: 7, maxX: 6 });
+    // route draws in when visible
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { root.classList.add('in'); io.disconnect(); } }), { threshold: .35 });
+    io.observe(root);
+  }
+</script>
+
+<style>
+  .locate { background: var(--ink-deep); color: #fff; padding: clamp(5rem, 10vw, 9rem) var(--gutter); overflow: hidden; }
+  .inner { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  h2 { margin: 0 0 2.5rem; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(2.5rem, 6vw, 5.4rem); line-height: .88; letter-spacing: -.03em; }
+  .label { margin: 0 0 .5rem; font-family: var(--f-data); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--sky); }
+  .address {
+    all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center;
+    padding: 1rem 1.25rem; border: 1px solid rgb(255 255 255 / .25); border-radius: 14px; width: min(100%, 30rem); box-sizing: border-box;
+    transition: border-color .3s, background-color .3s;
+  }
+  .address span:first-child { font-family: var(--f-display); font-variation-settings: 'wdth' 110; font-weight: 820; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.05; }
+  .address .city { grid-column: 1; color: rgb(255 255 255 / .7); margin-top: .25rem; }
+  .address svg { grid-column: 2; grid-row: 1 / span 2; color: var(--pink); }
+  .address:hover { border-color: var(--pink); background: rgb(240 122 212 / .08); }
+  .address:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+  .address.copied { border-color: var(--sky); background: rgb(67 177 241 / .12); }
+  .status { margin: .5rem 0 0; font-size: .8rem; color: rgb(255 255 255 / .6); min-height: 1.2em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 2.5rem; }
+  .btn, .ghost { display: inline-flex; align-items: center; font: inherit; font-weight: 750; padding: .95rem 1.5rem; border-radius: 999px; text-decoration: none; cursor: pointer; transition: background-color .3s, color .3s, border-color .3s; }
+  .btn { background: #fff; color: var(--ink); border: 1px solid #fff; }
+  .btn:hover { background: var(--pink); border-color: var(--pink); color: var(--ink-deep); }
+  .ghost { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / .4); }
+  .ghost:hover { border-color: #fff; }
+  .hours { margin: 0; display: grid; gap: 0; max-width: 30rem; border-top: 1px solid rgb(255 255 255 / .18); }
+  .hours div { display: flex; justify-content: space-between; padding: .8rem 0; border-bottom: 1px solid rgb(255 255 255 / .18); }
+  .hours dt { color: rgb(255 255 255 / .75); }
+  .hours dd { margin: 0; font-family: var(--f-data); font-size: .9rem; }
+  .tel { margin: 1.25rem 0 0; color: rgb(255 255 255 / .7); }
+  .tel a { color: #fff; font-weight: 700; }
+
+  .viewport { position: relative; width: 100%; max-width: 660px; justify-self: center; }
+  .mapcard {
+    --rx: 0deg; --ry: 0deg; --px: 50%; --py: 50%;
+    position: relative; aspect-ratio: 1; border-radius: var(--radius-page); overflow: hidden; isolation: isolate;
+    background:
+      radial-gradient(55% 45% at 6% 92%, #c43cf2 0, transparent 70%),
+      radial-gradient(50% 50% at 98% 96%, #1fd2f2 0, transparent 70%),
+      radial-gradient(60% 50% at 20% 8%, #9a34f4 0, transparent 70%),
+      linear-gradient(155deg, #7d2ff2 0%, #5a3cff 48%, #3b62ff 100%);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / .8);
+    transform-style: preserve-3d;
+    transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+  .mapcard::after { /* light that follows the pointer */
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+    background: radial-gradient(40% 40% at var(--px) var(--py), rgb(255 255 255 / .5), transparent 70%);
+  }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .layer.top { transform: translateZ(40px) scale(calc(1 - 40 / 1400)); pointer-events: none; }
+  .layer.top .venue { pointer-events: auto; cursor: pointer; }
+  .hits path { fill: none; stroke: transparent; stroke-width: 26; stroke-linecap: round; transition: stroke .25s; }
+  .hits path.on { stroke: rgb(255 255 255 / .22); }
+  .labels text { fill: #fff; font-family: var(--f-body); font-size: 15px; font-weight: 500; letter-spacing: .02em; pointer-events: none; }
+  .block { fill: #5d3dff; stroke: rgb(255 255 255 / .35); stroke-width: 1.5; transition: fill .3s; }
+  .venue:hover .block { fill: #6c4cff; }
+  .trail { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 9; }
+  .beam { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 110 var(--len); stroke-dashoffset: 110; opacity: 0; }
+  .locate.in .beam { animation: beam 4.2s cubic-bezier(.45, 0, .2, 1) .6s infinite; }
+  @keyframes beam {
+    0% { stroke-dashoffset: 110; opacity: 0; }
+    8% { opacity: 1; }
+    78% { stroke-dashoffset: calc(-1 * var(--len) + 20); opacity: 1; }
+    92%, 100% { stroke-dashoffset: calc(-1 * var(--len) + 20); opacity: 0; }
+  }
+  .origin { fill: #fff; stroke: rgb(255 255 255 / .35); stroke-width: 8; }
+  .door .dot { fill: #fff; }
+  .door .ring { fill: none; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+  .locate.in .door .ring { animation: ping 2.1s var(--ease-out) infinite; }
+  @keyframes ping { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+  .tip {
+    position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; z-index: 3;
+    background: #fff; color: var(--ink-deep); font-family: var(--f-data); font-size: .7rem; letter-spacing: .04em;
+    padding: .35rem .6rem; border-radius: 6px; opacity: 0; transition: opacity .2s; white-space: nowrap;
+  }
+  .tip.show { opacity: 1; }
+  .osm { position: absolute; left: .9rem; bottom: .7rem; margin: 0; font-size: .62rem; color: rgb(255 255 255 / .75); transform: translateZ(1px); }
+  .osm a { color: inherit; }
+  .facade { position: absolute; right: -2%; bottom: 2%; width: 34%; margin: 0; transform: rotate(4deg); background: #fff; padding: 8px 8px 0; border-radius: 6px; box-shadow: 0 24px 40px -20px rgb(0 0 0 / .7); }
+  .facade :global(img) { display: block; width: 100%; height: auto; border-radius: 3px; }
+  .facade figcaption { color: var(--ink-deep); font-family: var(--f-data); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; padding: .45rem .1rem .55rem; }
+
+  .map { position: absolute; inset: 0; z-index: 4; border-radius: var(--radius-page); overflow: hidden; background: var(--ink-deep); }
+  .map :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .locate.map-open .facade { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .locate.in .beam, .locate.in .door .ring { animation: none; }
+    .beam { opacity: 1; stroke-dasharray: none; stroke-dashoffset: 0; stroke-width: 3; }
+  }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr; } .viewport { max-width: 520px; } }
+</style>

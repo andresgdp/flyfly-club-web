@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import cabina from '../assets/espacio/cabina-cessna.webp';
+import sala from '../assets/espacio/simuladores.webp';
+const base = import.meta.env.BASE_URL;
+const maneuvers = [
+  { id: 'despegue', label: 'Despegue', pitch: -14, roll: 0, note: 'La nariz sube y sientes cómo la cabina te lleva hacia atrás.' },
+  { id: 'giro', label: 'Giro', pitch: 0, roll: 24, note: 'Inclinas el joystick y la cabina se ladea con el avión.' },
+  { id: 'picada', label: 'Descenso', pitch: 12, roll: 0, note: 'El horizonte sube en las pantallas mientras bajas hacia la pista.' },
+  { id: 'turbulencia', label: 'Turbulencia', pitch: 0, roll: 0, shake: true, note: 'Pequeñas sacudidas que hacen el vuelo más real.' },
+];
+const steps = [
+  { t: 'Te recibimos', d: '¿Es tu primera vez? Nuestro equipo te acompaña desde que llegas. No necesitas ser piloto ni saber de aviación.' },
+  { t: 'Primer vuelo en Cessna', d: 'En los planes Piloto Pro y Piloto Master, la primera vez empiezas con una prueba en Cessna para tomarle el pulso a los controles.' },
+  { t: 'Eliges aeronave y destino', d: 'Después eliges el avión y el lugar del mundo al que quieres volar.' },
+  { t: 'Tomas los controles', d: 'Las pantallas envolventes te rodean y la cabina responde a cada maniobra. Lo demás queda en tierra.' },
+];
+---
+<section class="sim" id="simulador" aria-labelledby="sim-title">
+  <div class="sim-head">
+    <h2 id="sim-title">Así se vuela</h2>
+    <p class="lead">Simuladores de vuelo fabricados y diseñados por talento caleño. Te sientas, te pones los audífonos y el mundo aparece a tu alrededor.</p>
+  </div>
+
+  <div class="lab">
+    <figure class="video-frame">
+      <video class="sim-video" autoplay muted loop playsinline preload="metadata" poster={`${base}video/cabina-movimiento-poster.jpg`} aria-label="La cabina del simulador inclinándose durante un vuelo">
+        <source src={`${base}video/cabina-movimiento.webm`} type="video/webm" />
+        <source src={`${base}video/cabina-movimiento.mp4`} type="video/mp4" />
+      </video>
+      <figcaption>Cabina en movimiento · video real</figcaption>
+    </figure>
+
+    <div class="instrument" data-sim>
+      <svg class="pod" viewBox="0 0 420 340" role="img" aria-labelledby="pod-title">
+        <title id="pod-title">Esquema ilustrativo de la cabina y su movimiento</title>
+        <defs>
+          <linearGradient id="screen-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#43b1f1" /><stop offset=".55" stop-color="#b9a3f8" /><stop offset=".55" stop-color="#3a2a9e" /><stop offset="1" stop-color="#1b1466" />
+          </linearGradient>
+          <clipPath id="screen-clip"><path d="M248 92h88l18 40v62l-18 30h-88z" /></clipPath>
+        </defs>
+        <g class="axis" fill="none" stroke="#b9a3f8" stroke-width="1.4" stroke-dasharray="4 6">
+          <circle cx="210" cy="190" r="150" />
+          <path d="M60 190h300M210 40v300" />
+        </g>
+        <g class="pod-body" style="transform-origin: 210px 190px">
+          <path class="shell" d="M120 70 L300 52 L372 120 L380 236 L318 300 L140 300 L86 236 L80 128 Z" fill="#141a7a" stroke="#ffffff" stroke-width="2" />
+          <path d="M120 70 L300 52 L372 120 L300 110 L132 118 Z" fill="#1f2696" stroke="#ffffff" stroke-opacity=".5" />
+          <g clip-path="url(#screen-clip)">
+            <g class="horizon" style="transform-origin: 292px 160px">
+              <rect x="180" y="20" width="230" height="290" fill="url(#screen-sky)" />
+              <path d="M180 166h230" stroke="#fff" stroke-width="1.5" />
+            </g>
+          </g>
+          <path d="M248 92h88l18 40v62l-18 30h-88z" fill="none" stroke="#fff" stroke-width="2" />
+          <path class="seat" d="M150 250 L176 140 Q182 126 196 130 L204 134 L188 226 L236 226 Q248 226 248 238 L248 256 L160 262 Z" fill="#00033d" stroke="#f07ad4" stroke-width="2" />
+          <path d="M232 200 l24 -26" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+        </g>
+        <path d="M170 300 L250 300 L268 330 L152 330 Z" fill="#00033d" stroke="#fff" stroke-width="2" />
+        <circle cx="210" cy="190" r="5" fill="#f07ad4" />
+      </svg>
+
+      <div class="controls" role="radiogroup" aria-label="Elige una maniobra">
+        {maneuvers.map((m, i) => (
+          <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-pitch={m.pitch} data-roll={m.roll} data-shake={m.shake ? '1' : ''} data-note={m.note}>{m.label}</button>
+        ))}
+      </div>
+      <p class="note" aria-live="polite">{maneuvers[0].note}</p>
+      <p class="disclaimer">Ilustración del principio de movimiento. Las cabinas reales se ven en el video.</p>
+    </div>
+  </div>
+
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{s.t}</h3><p>{s.d}</p></li>
+    ))}
+  </ol>
+
+  <div class="photos">
+    <figure class="ph ph-a"><Image src={sala} alt="Fila de cabinas de simulación bajo luces de neón azul y violeta" widths={[800, 1400]} sizes="(max-width: 900px) 100vw, 60vw" /></figure>
+    <figure class="ph ph-b"><Image src={cabina} alt="Cabina abierta con la vista de la cabina de mando de una Cessna en la pantalla" widths={[700, 1100]} sizes="(max-width: 900px) 100vw, 40vw" /></figure>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('.sim-video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+  const root = document.querySelector<HTMLElement>('[data-sim]');
+  if (root) {
+    const body = root.querySelector('.pod-body')!;
+    const horizon = root.querySelector('.horizon')!;
+    const note = root.querySelector('.note')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.controls button')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shakeTl: gsap.core.Timeline | null = null;
+    const apply = (b: HTMLButtonElement) => {
+      buttons.forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      note.textContent = b.dataset.note!;
+      const pitch = +b.dataset.pitch!, roll = +b.dataset.roll!;
+      shakeTl?.kill(); shakeTl = null;
+      const d = reduce ? 0 : 1.1;
+      gsap.to(body, { rotation: pitch + roll * 0.6, duration: d, ease: 'expo.out' });
+      gsap.to(horizon, { rotation: -roll, y: -pitch * 3, duration: d, ease: 'expo.out' });
+      if (b.dataset.shake && !reduce) {
+        shakeTl = gsap.timeline({ repeat: -1 })
+          .to(body, { rotation: 1.6, y: -2, duration: 0.09, ease: 'sine.inOut' })
+          .to(body, { rotation: -1.2, y: 2, duration: 0.11, ease: 'sine.inOut' })
+          .to(body, { rotation: 0.6, y: -1, duration: 0.08, ease: 'sine.inOut' })
+          .to(body, { rotation: 0, y: 0, duration: 0.3, ease: 'sine.out' });
+      }
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b)));
+    root.querySelector('.controls')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key; const i = buttons.findIndex((x) => x.getAttribute('aria-checked') === 'true');
+      if (k === 'ArrowRight' || k === 'ArrowDown') { const n = buttons[(i + 1) % buttons.length]; n.focus(); apply(n); e.preventDefault(); }
+      if (k === 'ArrowLeft' || k === 'ArrowUp') { const n = buttons[(i - 1 + buttons.length) % buttons.length]; n.focus(); apply(n); e.preventDefault(); }
+    });
+    apply(buttons[0]);
+  }
+</script>
+
+<style>
+  .sim {
+    background: radial-gradient(80% 60% at 85% 0%, rgb(123 47 247 / .35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgb(67 177 241 / .18), transparent 60%), #00033d;
+    color: #fff; padding: clamp(5rem, 10vw, 9rem) var(--gutter);
+  }
+  .sim-head { max-width: 1440px; margin: 0 auto clamp(3rem, 6vw, 5rem); display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; }
+  h2 {
+    margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase;
+    font-size: clamp(2.6rem, 7vw, 6rem); line-height: .88; letter-spacing: -.03em;
+  }
+  .lead { margin: 0; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.45; color: rgb(255 255 255 / .84); max-width: 36rem; }
+
+  .lab { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .video-frame { margin: 0; position: relative; }
+  .video-frame video { width: 100%; aspect-ratio: 9 / 14; object-fit: cover; border-radius: 22px; display: block; background: #0b0f55; }
+  .video-frame figcaption { margin-top: .75rem; font-family: var(--f-data); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
+
+  .instrument { display: grid; gap: 1.5rem; }
+  .pod { width: 100%; max-width: 560px; height: auto; overflow: visible; }
+  .controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .controls button {
+    font: inherit; font-weight: 650; font-size: 1rem; cursor: pointer;
+    padding: .8rem 1.3rem; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .55); background: transparent; color: #fff;
+    transition: background-color .35s var(--ease-out), color .35s var(--ease-out), border-color .35s var(--ease-out);
+  }
+  .controls button:hover { border-color: #fff; background: rgb(255 255 255 / .08); }
+  .controls button[aria-checked='true'] { background: var(--pink); border-color: var(--pink); color: #1a0033; }
+  .note { margin: 0; font-size: 1.15rem; min-height: 3.2em; color: #fff; max-width: 34rem; }
+  .disclaimer { margin: 0; font-family: var(--f-data); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
+
+  .steps {
+    list-style: none; margin: clamp(4rem, 8vw, 7rem) auto 0; padding: 0; max-width: 1440px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgb(255 255 255 / .18);
+  }
+  .steps li { padding: 1.75rem 1.5rem 0 0; }
+  .steps li + li { padding-left: 1.5rem; border-left: 1px solid rgb(255 255 255 / .18); }
+  .n { font-family: var(--f-data); font-size: .8rem; color: var(--pink); }
+  .steps h3 { margin: .6rem 0 .5rem; font-family: var(--f-display); font-variation-settings: 'wdth' 110; font-weight: 800; font-size: 1.3rem; text-transform: uppercase; line-height: 1.05; }
+  .steps p { margin: 0; color: rgb(255 255 255 / .78); line-height: 1.5; }
+
+  .photos { max-width: 1440px; margin: clamp(4rem, 8vw, 7rem) auto 0; display: grid; grid-template-columns: 1.45fr 1fr; gap: 1rem; align-items: end; }
+  .ph { margin: 0; overflow: hidden; border-radius: 22px; }
+  .ph :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+  .ph:hover :global(img) { transform: scale(1.04); }
+  .ph-a { aspect-ratio: 3 / 2; }
+  .ph-b { aspect-ratio: 4 / 5; margin-bottom: -3rem; }
+
+  @media (max-width: 900px) {
+    .sim-head, .lab { grid-template-columns: 1fr; }
+    .video-frame { max-width: 380px; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+    .steps li:nth-child(3) { padding-left: 0; border-left: 0; }
+    .photos { grid-template-columns: 1fr; }
+    .ph-b { margin: 0; aspect-ratio: 3 / 2; }
+  }
+  @media (max-width: 520px) {
+    .steps { grid-template-columns: 1fr; }
+    .steps li + li { padding-left: 0; border-left: 0; border-top: 1px solid rgb(255 255 255 / .18); }
+  }
+</style>

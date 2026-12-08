@@ -1,0 +1,27 @@
+---
+// Visa-style ink stamp. Color comes from `color` (currentColor).
+interface Props { label: string; ring?: string; class?: string; seed?: number }
+const { label, ring = 'FLY FLY CLUB · SIMULADOR DE VUELO 360° ·', class: cls, seed = 7 } = Astro.props;
+const id = `st-${label.replace(/\W+/g, '').toLowerCase()}-${seed}`;
+---
+<svg class={cls} viewBox="0 0 200 200" aria-hidden="true">
+  <defs>
+    <path id={`${id}-ring`} d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" />
+    <filter id={`${id}-ink`} x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={seed} result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.35" result="holes" />
+      <feComposite in="d" in2="holes" operator="in" />
+    </filter>
+  </defs>
+  <g filter={`url(#${id}-ink)`} fill="none" stroke="currentColor">
+    <circle cx="100" cy="100" r="94" stroke-width="5" />
+    <circle cx="100" cy="100" r="86" stroke-width="1.5" />
+    <circle cx="100" cy="100" r="56" stroke-width="1.5" />
+    <text font-size="15" letter-spacing="3.2" fill="currentColor" stroke="none" font-family="Martian Mono Variable, monospace">
+      <textPath href={`#${id}-ring`}>{ring}</textPath>
+    </text>
+    <path d="M100 66c3 0 4 4 4 9v14l26 13v7l-26-6v13l8 6v5l-12-3-12 3v-5l8-6v-13l-26 6v-7l26-13V75c0-5 1-9 4-9Z" fill="currentColor" stroke="none" />
+    <text x="100" y="146" text-anchor="middle" font-size={label.length > 7 ? 12 : 16} font-weight="800" letter-spacing="3" fill="currentColor" stroke="none" font-family="Archivo Variable, sans-serif">{label.toUpperCase()}</text>
+  </g>
+</svg>

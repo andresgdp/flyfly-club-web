@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import Stamp from './Stamp.astro';
+import brasil from '../assets/destinos/brasil-recorte.webp';
+import brasilP from '../assets/destinos/brasil.webp';
+import egipto from '../assets/destinos/egipto-recorte.webp';
+import egiptoP from '../assets/destinos/egipto.webp';
+import newYork from '../assets/destinos/new-york-recorte.webp';
+import newYorkP from '../assets/destinos/new-york.webp';
+import china from '../assets/destinos/china-recorte.webp';
+import chinaP from '../assets/destinos/china.webp';
+import colombia from '../assets/destinos/colombia-recorte.webp';
+import colombiaP from '../assets/destinos/colombia.webp';
+import aruba from '../assets/destinos/aruba-recorte.webp';
+import arubaP from '../assets/destinos/aruba.webp';
+import mexico from '../assets/destinos/mexico-recorte.webp';
+import mexicoP from '../assets/destinos/mexico.webp';
+import usa from '../assets/destinos/usa-recorte.webp';
+import usaP from '../assets/destinos/usa.webp';
+import espana from '../assets/destinos/espana-recorte.webp';
+import espanaP from '../assets/destinos/espana.webp';
+
+// Origen: Fly Fly Club, Cali. Coordenadas reales de cada monumento; la distancia se calcula (gran círculo).
+const CALI = { lat: 3.459, lon: -76.533 };
+const km = (lat: number, lon: number) => {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(r(lat - CALI.lat) / 2) ** 2 + Math.cos(r(CALI.lat)) * Math.cos(r(lat)) * Math.sin(r(lon - CALI.lon) / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(a)));
+};
+const fmt = (n: number, ns: string, ew: string) => `${Math.abs(n).toFixed(2)}°${n >= 0 ? ns[0] : ns[1]}`;
+const coord = (lat: number, lon: number) => `${fmt(lat, 'NS', '')} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'O'}`;
+
+const list = [
+  { slug: 'brasil', name: 'Brasil', code: 'BRA', place: 'Cristo Redentor, Río de Janeiro', lat: -22.952, lon: -43.211, img: brasil, plate: brasilP, author: 'Nico Kaiser', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio_de_Janeiro,_Brasil-crop.jpg' },
+  { slug: 'egipto', name: 'Egipto', code: 'EGY', place: 'Pirámides de Guiza', lat: 29.979, lon: 31.134, img: egipto, plate: egiptoP, author: 'Ricardo Liberato', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0/', src: 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg' },
+  { slug: 'new-york', name: 'New York', code: 'NYC', place: 'Estatua de la Libertad', lat: 40.689, lon: -74.045, img: newYork, plate: newYorkP, author: 'Jakub Hałun', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_New_York_City,_20231001_1040_0875.jpg' },
+  { slug: 'china', name: 'China', code: 'CHN', place: 'Templo del Cielo, Pekín', lat: 39.882, lon: 116.407, img: china, plate: chinaP, author: 'Balon Greyjoy', lic: 'CC0', licUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', src: 'https://commons.wikimedia.org/wiki/File:20200110_Temple_of_Heaven-1.jpg' },
+  { slug: 'colombia', name: 'Colombia', code: 'COL', place: 'Torre del Reloj, Cartagena', lat: 10.424, lon: -75.549, img: colombia, plate: colombiaP, author: 'Bernard Gagnon', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Torre_del_Reloj,_Cartagena_02.jpg' },
+  { slug: 'aruba', name: 'Aruba', code: 'ABW', place: 'Faro California', lat: 12.615, lon: -70.052, img: aruba, plate: arubaP, author: 'Seagullbayaruba, Carlos Naranjo', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:California_Lighthouse_Aruba,_CN.jpg' },
+  { slug: 'mexico', name: 'México', code: 'MEX', place: 'Chichén Itzá, Yucatán', lat: 20.684, lon: -88.568, img: mexico, plate: mexicoP, author: 'Arian Zwegers', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:El_Castillo,_Chichen_Itza_(14367088455).jpg' },
+  { slug: 'usa', name: 'USA', code: 'USA', place: 'Golden Gate, San Francisco', lat: 37.82, lon: -122.478, img: usa, plate: usaP, author: 'Radomianin', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_North_view.jpg' },
+  { slug: 'espana', name: 'España', code: 'ESP', place: 'Sagrada Familia, Barcelona', lat: 41.404, lon: 2.174, img: espana, plate: espanaP, author: 'Hendrik Manuels Stoops Lugo', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Sagrada_Familia,_December_2025,_Day.jpg' },
+].map((d) => ({ ...d, km: km(d.lat, d.lon), coord: coord(d.lat, d.lon) }));
+---
+<section class="dest" id="destinos" aria-labelledby="dest-title">
+  <div class="head">
+    <h2 id="dest-title">Elige a dónde despegar</h2>
+    <p>Nueve destinos reales en el simulador. En los planes Piloto Pro y Piloto Master eliges aeronave y destino.</p>
+  </div>
+
+  <div class="board">
+    <div class="picker" role="tablist" aria-label="Destinos" aria-orientation="vertical">
+      {list.map((d, i) => (
+        <button role="tab" id={`tab-${d.slug}`} aria-controls={`panel-${d.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
+          <span class="code">{d.code}</span>
+          <span class="nm">{d.name}</span>
+          <span class="dist">{d.km.toLocaleString('es-CO')} km</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="stage">
+      {list.map((d, i) => (
+        <article class="panel" role="tabpanel" id={`panel-${d.slug}`} aria-labelledby={`tab-${d.slug}`} data-i={i} hidden={i !== 0}>
+          <p class="big" aria-hidden="true">{d.name}</p>
+          <figure class="cut">
+            <div class="scene" data-tilt>
+              <div class="window"><Image src={d.plate} alt={d.place} widths={[480, 800, 1200]} sizes="(max-width: 900px) 80vw, 34vw" loading={i === 0 ? 'eager' : 'lazy'} class="plate" /></div>
+              <Image src={d.img} alt="" widths={[480, 800, 1200]} sizes="(max-width: 900px) 80vw, 34vw" loading={i === 0 ? 'eager' : 'lazy'} class="pop" aria-hidden="true" />
+            </div>
+            <figcaption>Foto: <a href={d.src} rel="noopener" target="_blank">{d.author}</a> · <a href={d.licUrl} rel="noopener license" target="_blank">{d.lic}</a></figcaption>
+          </figure>
+          <dl class="visa">
+            <div><dt>Destino</dt><dd>{d.place}</dd></div>
+            <div><dt>Desde Cali</dt><dd class="num">{d.km.toLocaleString('es-CO')} km</dd></div>
+            <div><dt>Coordenadas</dt><dd class="mono">{d.coord}</dd></div>
+          </dl>
+          <Stamp class="vstamp" label={d.code} ring="FLY FLY CLUB · VISADO · CALI" seed={i + 3} />
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { mountTilt } from '../scripts/tilt';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.querySelector<HTMLElement>('.dest');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    let cur = 0;
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    root.querySelectorAll<HTMLElement>('[data-tilt]').forEach((sc) => mountTilt(sc, stage, { maxY: 8, maxX: 5 }));
+    const show = (n: number, focus = false) => {
+      if (n === cur) return;
+      const prev = panels[cur], next = panels[n];
+      tabs[cur].setAttribute('aria-selected', 'false'); tabs[cur].tabIndex = -1;
+      tabs[n].setAttribute('aria-selected', 'true'); tabs[n].tabIndex = 0;
+      if (focus) tabs[n].focus();
+      const dir = n > cur ? 1 : -1;
+      cur = n;
+      if (reduce) { prev.hidden = true; next.hidden = false; return; }
+      gsap.killTweensOf([prev, next, '.dest .panel *']);
+      gsap.to(prev.querySelectorAll('.cut, .big, .visa, .vstamp'), { opacity: 0, y: -30 * dir, duration: .28, ease: 'power2.in', onComplete: () => { prev.hidden = true; gsap.set(prev.querySelectorAll('*'), { clearProps: 'all' }); } });
+      next.hidden = false;
+      const tl = gsap.timeline({ delay: .22 });
+      tl.from(next.querySelector('.big'), { xPercent: 12 * dir, opacity: 0, duration: .9, ease: 'expo.out' })
+        .from(next.querySelector('.cut'), { y: 120, opacity: 0, scale: .92, duration: 1, ease: 'expo.out' }, '<.05')
+        .from(next.querySelectorAll('.visa > div'), { y: 14, opacity: 0, stagger: .06, duration: .5, ease: 'power3.out' }, '<.2')
+        .from(next.querySelector('.vstamp'), { scale: 1.8, rotate: -24, opacity: 0, duration: .32, ease: 'power4.in' }, '<.25');
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (['ArrowDown', 'ArrowRight'].includes(k)) { e.preventDefault(); show((cur + 1) % tabs.length, true); }
+        if (['ArrowUp', 'ArrowLeft'].includes(k)) { e.preventDefault(); show((cur - 1 + tabs.length) % tabs.length, true); }
+        if (k === 'Home') { e.preventDefault(); show(0, true); }
+        if (k === 'End') { e.preventDefault(); show(tabs.length - 1, true); }
+      });
+    });
+  }
+</script>
+
+<style>
+  .dest {
+    background: var(--paper); color: var(--ink-deep); padding: clamp(5rem, 10vw, 9rem) var(--gutter);
+    background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgb(6 0 171 / .045) 31px 32px);
+  }
+  .head { max-width: 1440px; margin: 0 auto 3rem; display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: end; }
+  h2 { margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(2.5rem, 6vw, 5.4rem); line-height: .88; letter-spacing: -.03em; color: var(--ink); }
+  .head p { margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--ink-soft); max-width: 30rem; }
+
+  .board { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(1.5rem, 4vw, 4rem); }
+  .picker { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+  .picker button {
+    all: unset; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: baseline; gap: .5rem;
+    padding: .95rem .25rem; border-bottom: 1px solid var(--rule); color: var(--ink-soft); transition: color .3s, background-color .3s, padding .4s var(--ease-out);
+  }
+  .picker button:hover { color: var(--ink); background: rgb(6 0 171 / .04); }
+  .picker button:focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
+  .picker button[aria-selected='true'] { color: var(--ink); padding-left: .9rem; background: rgb(216 47 192 / .1); }
+  .picker button[aria-selected='true'] .code { color: var(--magenta); font-weight: 700; }
+  .code { font-family: var(--f-data); font-size: .72rem; letter-spacing: .08em; }
+  .nm { font-weight: 700; font-size: 1.15rem; }
+  .dist { font-family: var(--f-data); font-size: .72rem; }
+
+  .stage { position: relative; min-height: clamp(460px, 48vw, 680px); background: var(--sheet); border-radius: var(--radius-page); border: 1px solid var(--rule); overflow: hidden; isolation: isolate; }
+  .panel { position: absolute; inset: 0; }
+  .panel[hidden] { display: none; }
+  .big {
+    position: absolute; left: 0; right: 0; top: 8%; margin: 0; text-align: center; z-index: 0; white-space: nowrap;
+    font-family: var(--f-display); font-variation-settings: 'wdth' 125; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(3.2rem, 8.6vw, 9rem); line-height: .8; letter-spacing: -.04em;
+    color: var(--lilac-paper); -webkit-text-stroke: 2px var(--lilac);
+  }
+  .cut { position: absolute; left: 4%; right: 36%; top: 5%; bottom: 0; margin: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: center; }
+  .scene {
+    --rx: 0deg; --ry: 0deg;
+    position: relative; height: 100%; aspect-ratio: 4 / 5; max-width: 100%;
+    transform-style: preserve-3d; transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
+  }
+  .window { position: absolute; inset: 0; clip-path: inset(26% 0 0 0 round 30px 30px 0 0); }
+  .scene :global(.plate), .scene :global(.pop) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scene :global(.pop) { transform: translateZ(50px) scale(calc(1 - 50 / 1400)); pointer-events: none; }
+  .cut figcaption { position: absolute; left: 50%; translate: -50% 0; bottom: .6rem; z-index: 3; white-space: nowrap; font-size: .66rem; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+  .cut figcaption a { color: inherit; }
+  .visa { position: absolute; right: clamp(1rem, 3vw, 2.5rem); bottom: clamp(1rem, 3vw, 2.5rem); width: min(30%, 260px); margin: 0; z-index: 2; display: grid; gap: 1rem; }
+  .visa div { border-top: 1px solid var(--rule); padding-top: .5rem; }
+  .visa dt { font-family: var(--f-data); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .visa dd { margin: .2rem 0 0; font-weight: 650; line-height: 1.3; }
+  .visa .num { font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 850; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--ink); }
+  .visa .mono { font-family: var(--f-data); font-size: .8rem; font-weight: 400; }
+  .panel :global(.vstamp) { position: absolute; right: clamp(1rem, 3vw, 2.5rem); top: clamp(1rem, 3vw, 2rem); width: clamp(110px, 12vw, 160px); z-index: 2; color: var(--magenta); transform: rotate(-9deg); }
+
+  @media (max-width: 900px) {
+    .head { grid-template-columns: 1fr; }
+    .board { grid-template-columns: 1fr; }
+    .picker { flex-direction: row; overflow-x: auto; border: 0; gap: .5rem; scrollbar-width: none; }
+    .picker button { grid-template-columns: auto; border: 1px solid var(--rule); border-radius: 999px; padding: .55rem 1rem; white-space: nowrap; }
+    .picker button[aria-selected='true'] { padding-left: 1rem; background: var(--ink); color: #fff; box-shadow: none; }
+    .picker .code, .picker .dist { display: none; }
+    .stage { min-height: 560px; }
+    .cut { left: 4%; right: 4%; top: 8%; bottom: 32%; }
+    .visa { left: 1rem; right: 1rem; width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+    .visa .num { font-size: 1.3rem; }
+    .cut figcaption { position: absolute; left: 50%; translate: -50% 0; bottom: .6rem; z-index: 3; white-space: nowrap; font-size: .66rem; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+  }
+</style>

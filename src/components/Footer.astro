@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import { contact, hours } from '../data/site';
+const base = import.meta.env.BASE_URL;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="top">
+    <a href={base} class="brand" aria-label="Fly Fly Club, inicio"><Logo variant="white" /></a>
+    <p class="claim">Nos vemos en la pista.</p>
+    <a class="cta" href={contact.whatsapp} target="_blank" rel="noopener">Reservar por WhatsApp</a>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Visítanos</h2>
+      {hours.map((h) => <p>{h.days}: {h.open} – {h.close}</p>)}
+      <p><a href={`${base}#como-llegar`}>Cómo llegar →</a></p>
+    </div>
+    <div>
+      <h2>Contacto</h2>
+      <p><a href={contact.phoneHref}>{contact.phoneDisplay}</a></p>
+      <p><a href={contact.whatsapp} target="_blank" rel="noopener">WhatsApp</a></p>
+    </div>
+    <div>
+      <h2>Síguenos</h2>
+      <p><a href={contact.instagram} target="_blank" rel="noopener">Instagram</a></p>
+      <p><a href={contact.tiktok} target="_blank" rel="noopener">TikTok</a></p>
+      <p><a href={contact.facebook} target="_blank" rel="noopener">Facebook</a></p>
+    </div>
+    <div>
+      <h2>Explora</h2>
+      <p><a href={`${base}#planes`}>Planes</a></p>
+      <p><a href={`${base}menu`}>La carta</a></p>
+      <p><a href={`${base}#eventos`}>Eventos</a></p>
+    </div>
+  </div>
+  <p class="mrz" aria-hidden="true">P&lt;COLFLYFLY&lt;CLUB&lt;&lt;CALI&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
+  <p class="legal">© {year} Fly Fly Club · Cali, Colombia. Fotos de destinos: Wikimedia Commons, con créditos en cada imagen.</p>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #fff; padding: clamp(4rem, 8vw, 6rem) var(--gutter) 2rem; }
+  .top { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgb(255 255 255 / .2); }
+  .brand { color: #fff; width: 88px; display: block; }
+  .claim { flex: 1; margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 850; text-transform: uppercase; font-size: clamp(1.4rem, 3vw, 2.4rem); line-height: 1; }
+  .cta { color: var(--ink); background: #fff; text-decoration: none; font-weight: 750; padding: .95rem 1.5rem; border-radius: 999px; transition: background-color .3s; }
+  .cta:hover { background: var(--pink); }
+  .cols { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding: 3rem 0; }
+  h2 { margin: 0 0 1rem; font-family: var(--f-data); font-size: .7rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--lilac); }
+  .cols p { margin: 0 0 .5rem; color: rgb(255 255 255 / .85); }
+  .cols a { color: #fff; text-decoration: none; }
+  .cols a:hover { text-decoration: underline; text-underline-offset: .2em; color: var(--pink); }
+  .mrz { max-width: 1440px; margin: 0 auto; font-family: var(--f-data); font-size: clamp(.6rem, 1.4vw, .95rem); letter-spacing: .12em; color: rgb(255 255 255 / .35); white-space: nowrap; overflow: hidden; }
+  .legal { max-width: 1440px; margin: 1.5rem auto 0; font-size: .78rem; color: rgb(255 255 255 / .6); }
+  @media (max-width: 760px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

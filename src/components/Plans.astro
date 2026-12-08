@@ -1,0 +1,77 @@
+---
+import { plans, contact, formatCOP } from '../data/site';
+// Billing by size alone: the longest flight is set widest.
+const scale = { '01': 0.42, '02': 0.56, '03': 0.76, '04': 1 } as const;
+const ordered = [...plans].reverse();
+---
+<section class="plans" id="planes" aria-labelledby="plans-title">
+  <div class="inner">
+    <header class="head">
+      <h2 id="plans-title">¿Hasta dónde quieres volar?</h2>
+      <p>Elige tu plan. Toma los controles. El próximo destino lo decides tú.</p>
+    </header>
+
+    <ul class="bill">
+      {ordered.map((p) => (
+        <li style={`--s:${scale[p.id]}`}>
+          <a href={contact.whatsapp} target="_blank" rel="noopener" class="row">
+            <span class="name">{p.name}</span>
+            <span class="meta">
+              <span class="id">Plan {p.id}</span>
+              <span class="dur">{p.minutes} min</span>
+              <span class="price">{formatCOP(p.price)}</span>
+            </span>
+            <span class="line">{p.line}</span>
+            <span class="detail">{p.detail}</span>
+            <span class="go" aria-hidden="true">Reservar →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <aside class="first">
+      <p class="big">Democratizamos el sueño de volar.</p>
+      <p>No necesitas ser piloto, ni saber de aviación. Solo las ganas de vivirlo. ¿Es tu primera vez? Nuestro equipo te acompaña.</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .plans { background: linear-gradient(to top, rgb(24 6 110 / .72), rgb(24 6 110 / .2) 45%, transparent 70%), var(--studio); color: #fff; padding: clamp(5rem, 10vw, 9rem) var(--gutter); position: relative; overflow: hidden; }
+  .inner { max-width: 1440px; margin: 0 auto; }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  h2 { margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: .9; letter-spacing: -.03em; max-width: 12ch; }
+  .head p { margin: 0; max-width: 22rem; font-size: 1.1rem; color: rgb(255 255 255 / .9); }
+
+  .bill { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgb(255 255 255 / .5); }
+  .bill li { border-bottom: 1.5px solid rgb(255 255 255 / .5); }
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name meta' 'line go' 'detail go';
+    column-gap: 2rem; padding: clamp(1rem, 2vw, 1.6rem) 0; text-decoration: none; color: inherit; position: relative;
+  }
+  .row::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--gutter)); background: rgb(255 255 255 / .1); opacity: 0; transition: opacity .4s var(--ease-out); }
+  .row:hover::before, .row:focus-visible::before { opacity: 1; }
+  .name {
+    grid-area: name; position: relative;
+    font-family: var(--f-display); font-variation-settings: 'wdth' 118; font-weight: 880; text-transform: uppercase; line-height: .9; letter-spacing: -.03em;
+    font-size: calc(clamp(2.2rem, 8.5vw, 8.4rem) * var(--s) + 1.1rem);
+  }
+  .meta { grid-area: meta; position: relative; display: flex; gap: 1.25rem; align-items: baseline; font-family: var(--f-data); font-size: .85rem; white-space: nowrap; }
+  .id { color: rgb(255 255 255 / .75); }
+  .price { font-size: calc(1rem + .9rem * var(--s)); font-weight: 600; }
+  .line { grid-area: line; position: relative; margin-top: .5rem; font-size: 1.1rem; }
+  .detail { grid-area: detail; position: relative; font-size: .95rem; color: rgb(255 255 255 / .85); }
+  .go { grid-area: go; position: relative; align-self: end; font-weight: 700; opacity: 0; transform: translateX(-8px); transition: opacity .4s var(--ease-out), transform .4s var(--ease-out); }
+  .row:hover .go, .row:focus-visible .go { opacity: 1; transform: none; }
+
+  .first { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: clamp(3rem, 6vw, 5rem); align-items: start; }
+  .first .big { margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); text-transform: uppercase; line-height: 1; }
+  .first p { margin: 0; font-size: 1.1rem; max-width: 34rem; }
+
+  @media (max-width: 760px) {
+    .head, .first { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; grid-template-areas: 'name' 'meta' 'line' 'detail'; }
+    .meta { margin-top: .5rem; }
+    .go { display: none; }
+  }
+</style>

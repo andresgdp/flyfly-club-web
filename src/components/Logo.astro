@@ -1,0 +1,19 @@
+---
+// variant: 'brand' = gradient (light backgrounds), 'white' = solid white (colour/dark backgrounds),
+// 'current' = currentColor. A CSS var --logo-fill, when set by a parent, overrides the fill.
+import { LOGO_D, LOGO_VIEWBOX, LOGO_STOPS } from '../data/logo';
+interface Props { variant?: 'brand' | 'white' | 'current'; class?: string }
+const { variant = 'brand', class: cls } = Astro.props;
+const id = `lg-${Math.random().toString(36).slice(2, 8)}`;
+const base = variant === 'brand' ? `url(#${id})` : variant === 'white' ? '#fff' : 'currentColor';
+---
+<svg viewBox={LOGO_VIEWBOX} role="img" aria-label="Fly Fly" class={cls}>
+  {variant === 'brand' && (
+    <defs>
+      <linearGradient id={id} x1="0" y1=".15" x2="1" y2=".85">
+        {LOGO_STOPS.map(([o, c]) => <stop offset={o} stop-color={c} />)}
+      </linearGradient>
+    </defs>
+  )}
+  <path d={LOGO_D} style={`fill: var(--logo-fill, ${base})`} />
+</svg>
