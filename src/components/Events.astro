@@ -6,6 +6,7 @@ const kinds = ['Cumpleaños', 'Eventos empresariales', 'Celebraciones familiares
 const reviews = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Fly Fly Club ' + contact.address);
 ---
 <section class="events" id="eventos" aria-labelledby="ev-title">
+  <canvas class="terrain" aria-hidden="true" data-ink="#0600ab" data-hot="#d82fc0" data-alpha="0.34"></canvas>
   <figure class="photo">
     <Image src={salon} alt="El salón de Fly Fly con pantalla de proyección, mesas y luz violeta, listo para un evento" widths={[800, 1400, 2200]} sizes="(max-width: 900px) 100vw, 55vw" />
   </figure>
@@ -25,7 +26,23 @@ const reviews = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICo
   </div>
 </section>
 
+<script>
+  import { mountGuilloche } from '../scripts/guilloche';
+  const sec = document.querySelector<HTMLElement>('.events');
+  const cv = sec?.querySelector<HTMLCanvasElement>('canvas.terrain');
+  if (sec && cv) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      mountGuilloche(cv, sec);
+    }, { rootMargin: '200px' });
+    io.observe(sec);
+  }
+</script>
+
 <style>
+  .terrain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  .events { position: relative; isolation: isolate; }
   .events { background: var(--paper); color: var(--ink-deep); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: stretch; }
   .photo { margin: 0; min-height: clamp(380px, 46vw, 720px); position: relative; }
   .photo :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

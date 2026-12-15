@@ -77,7 +77,8 @@ const links = [
   .menu-btn path { transition: d .35s var(--ease-out); }
   .site-header.open .menu-btn path { d: path('M6 6l12 12M6 18L18 6'); }
   .brand { display: inline-flex; }
-  .site-header[data-tone='dark']:not(.scrolled):not(.open) .brand { --logo-fill: #fff; }
+  .site-header[data-tone='dark']:not(.scrolled):not(.open) .brand :global(.lg-brand) { display: none; }
+  .site-header[data-tone='dark']:not(.scrolled):not(.open) .brand :global(.lg-light) { display: inline; }
   .brand :global(svg) { height: 36px; width: auto; }
   .desktop-nav { margin-left: auto; }
   ul { display: flex; gap: clamp(.9rem, 1.6vw, 1.75rem); list-style: none; margin: 0; padding: 0; }
