@@ -1,45 +1,85 @@
 ---
 import { Image } from 'astro:assets';
-import cabin from '../assets/hero/cabina-hero.webp';
-import jet from '../assets/hero/caza.webp';
 import clouds from '../assets/hero/nubes.webp';
-import { plans, hours, destinations, contact } from '../data/site';
+import { LOGO_D, LOGO_VIEWBOX } from '../data/logo';
+import { plans, hours, destinations } from '../data/site';
 const initial = plans[1];
 const reservar = `${import.meta.env.BASE_URL}reservar`;
 // The hero shows plans but no prices (prices live in the Plans section).
 const planJson = JSON.stringify(plans.map((p) => ({ id: p.id, name: p.name, minutes: p.minutes, line: p.line })));
 const mrz1 = 'P<COLFLYFLY<<DESPEGA<AL<MUNDO<<<<<<<<<<<<<<<<<<<<<<<<';
 const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
+const words = 'Despega al mundo sin salir de Cali'.split(' ');
+// One transparent cloud plate tiled as A | mirror(A) | A: the mirrored seams are invisible, so sliding the strip
+// by two tiles loops forever with no jump.
+const tiles = [0, 1, 2];
+// The mark split into its bars, so each one can be traced by light on its own.
+const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
 ---
 <section class="hero" id="contenido" aria-labelledby="hero-title">
-  <!-- sky: one transparent cloud plate used twice at two depths -->
-  <div class="sky" aria-hidden="true">
-    <Image src={clouds} alt="" widths={[1344]} sizes="100vw" loading="eager" class="cloud cloud-back" />
-    <Image src={clouds} alt="" widths={[1344]} sizes="100vw" loading="eager" class="cloud cloud-front" />
-  </div>
+  <!-- Decide before first paint whether the intro will run, so the final layout never flashes. -->
+  <script is:inline>
+    (function () {
+      var h = document.currentScript.parentElement;
+      var c = navigator.connection;
+      var seen = false;
+      try { seen = sessionStorage.getItem('ff-hero') === '1'; } catch (e) {}
+      if (seen || /[?&]still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return;
+      h.classList.add('ff-pre');
+      // safety net: if the module never runs, show the page anyway
+      setTimeout(function () { if (!h.classList.contains('ff-run')) h.classList.remove('ff-pre'); }, 2500);
+    })();
+  </script>
 
-  <div class="stage">
-    <!-- up to 6 shooting stars carried by the wind, born on the cabin and the jet (filled by JS) -->
-    <div class="sparks" aria-hidden="true"></div>
-
-    <div class="jet-par" aria-hidden="true">
-      <div class="jet-fly">
-        <Image src={jet} alt="" widths={[480, 800, 1295]} sizes="(max-width: 767px) 48vw, 32vw" quality={82} loading="eager" class="jet" />
-        <span class="flare"></span>
+  <div class="scene">
+    <div class="window">
+      <!-- the window is the only light in the cabin: it washes the wall in the brand colours and travels with it -->
+      <div class="glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
+      <div class="tilt">
+        <div class="bezel">
+          <div class="pane">
+            <div class="view" aria-hidden="true">
+              <div class="sun"><i class="rays"></i></div>
+              <div class="layer l-far"><div class="strip">{tiles.map(() => <Image src={clouds} alt="" widths={[900]} sizes="900px" quality={70} loading="eager" />)}</div></div>
+              <div class="layer l-mid"><div class="strip">{tiles.map(() => <Image src={clouds} alt="" widths={[900]} sizes="900px" quality={70} loading="eager" />)}</div></div>
+              <div class="layer l-emblem">
+                <div class="emblem">
+                  <svg class="mark" viewBox={LOGO_VIEWBOX}>
+                    <defs>
+                      <linearGradient id="hero-holo" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="108" y2="74">
+                        <stop offset="0" /><stop offset=".4" /><stop offset=".72" /><stop offset="1" />
+                      </linearGradient>
+                      <linearGradient id="hero-shine" x1="0" x2="1" y1="0" y2="0">
+                        <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                        <stop offset=".5" stop-color="#fff" stop-opacity=".85" />
+                        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                      </linearGradient>
+                      <clipPath id="hero-clip"><path d={LOGO_D} /></clipPath>
+                    </defs>
+                    <path class="fill" d={LOGO_D} fill="url(#hero-holo)" />
+                    <g clip-path="url(#hero-clip)"><rect class="shine" x="-40" y="-10" width="34" height="104" fill="url(#hero-shine)" transform="skewX(-18)" /></g>
+                    <g class="trace">{bars.map((d) => <path d={d} pathLength="1" />)}</g>
+                  </svg>
+                </div>
+              </div>
+              <div class="layer l-sea"><div class="strip">{tiles.map(() => <Image src={clouds} alt="" widths={[1344]} sizes="1344px" quality={70} loading="eager" />)}</div></div>
+              <!-- the cloud we are flying through at the start of the intro -->
+              <div class="fog">
+                <i class="fog-fill"></i>
+                <div class="fog-half fog-l"><Image src={clouds} alt="" widths={[900]} sizes="900px" quality={60} loading="eager" /></div>
+                <div class="fog-half fog-r"><Image src={clouds} alt="" widths={[900]} sizes="900px" quality={60} loading="eager" /></div>
+              </div>
+            </div>
+            <div class="shade" aria-hidden="true"><i></i></div>
+            <span class="glass" aria-hidden="true"></span>
+          </div>
+        </div>
       </div>
     </div>
-
-    <div class="cabin-par">
-      <div class="cabin-box">
-        <Image src={cabin} alt="Un niño vuela en una de las cabinas rojas del simulador de vuelo 360° de Fly Fly Club" widths={[640, 960, 1481]} sizes="(max-width: 767px) 82vw, 52vw" quality={84} loading="eager" fetchpriority="high" class="cabin" />
-      </div>
-    </div>
-
-    <div class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div class="copy">
-    <h1 id="hero-title">Despega al mundo sin salir de&nbsp;Cali</h1>
+    <h1 id="hero-title">{words.map((w, i) => <><span class="w"><span>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>)}</h1>
     <form class="booking" action={reservar} method="get" data-plans={planJson}>
       <fieldset>
         <legend>Elige tu plan</legend>
@@ -64,7 +104,7 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
     </form>
   </div>
 
-  <div class="strip">
+  <div class="strip-data">
     <dl class="fields">
       <div><dt>Tipo <span>/ Type</span></dt><dd>Simulador de vuelo 360°</dd></div>
       <div><dt>Destinos <span>/ Destinations</span></dt><dd>{destinations.length} destacados y muchos más</dd></div>
@@ -80,12 +120,12 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
 
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const $ = <T extends Element = HTMLElement>(s: string) => hero.querySelector<T>(s)!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- plan picker (no prices in the hero) ---------- */
   const form = $<HTMLFormElement>('.booking');
   const plans = JSON.parse(form.dataset.plans!) as { id: string; name: string; minutes: number; line: string }[];
   const q = (s: string) => form.querySelector<HTMLElement>(s)!;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   form.addEventListener('change', () => {
     const id = (form.elements.namedItem('plan') as RadioNodeList).value;
     const p = plans.find((x) => x.id === id)!;
@@ -97,120 +137,82 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
     if (!reduce) gsap.fromTo(q('.plan-readout'), { y: 6, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.45, ease: 'expo.out' });
   });
 
-  /* ---------- intro: cabin from the left, then the jet climbs out from behind it ---------- */
-  const still = new URLSearchParams(location.search).has('still');
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  const mobile = matchMedia('(max-width: 767px)').matches;
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const animate = !still && !reduce && !saveData;
+  /* ---------- intro ----------
+     dark cabin → the shade rises on the inside of a cloud → we break out into the sunset and the wall lights up →
+     the mark is traced in light and fills with the brand colours → the camera pulls back and the window steps
+     aside for the title. */
+  const win = $('.window');
+  const desktop = matchMedia('(min-width: 768px)').matches;
 
-  const stage = $('.stage');
-  const fly = $('.jet-fly');
+  if (hero.classList.contains('ff-pre')) {
+    const h = hero.getBoundingClientRect();
+    const r = win.getBoundingClientRect();
+    const band = $('.strip-data').getBoundingClientRect().top; // centre the window in the area above the data strip
+    const dx = desktop ? h.left + h.width / 2 - (r.left + r.width / 2) : 0;
+    const dy = desktop ? (h.top + band) / 2 - (r.top + r.height / 2) : 0;
+    const close = desktop ? 1.08 : 1.04; // the camera starts close to the window
 
-  const loops: gsap.core.Animation[] = [];
-  const active = new Set<gsap.core.Animation>(); // shooting-star tweens currently scheduled
+    const trace = hero.querySelectorAll('.trace path');
+    gsap.set(win, { x: dx, y: dy, scale: close * 0.96, opacity: 0 });
+    gsap.set('.hero .glow', { opacity: 0 });
+    gsap.set('.hero .shade', { yPercent: 0 });
+    gsap.set('.hero .fog', { visibility: 'visible' });
+    gsap.set('.hero .sun', { scale: 0.55, opacity: 0 });
+    gsap.set('.hero .trace', { opacity: 1 });
+    gsap.set(trace, { strokeDashoffset: 1 });
+    gsap.set('.hero .mark .fill', { opacity: 0 });
+    gsap.set('.hero .emblem', { scale: 0.92 });
+    gsap.set('.hero h1 .w > span', { yPercent: 110 });
+    gsap.set(['.hero .booking > *', '.hero .strip-data'], { opacity: 0 });
+    hero.classList.add('ff-run');
+    hero.classList.remove('ff-pre');
 
-  if (animate) {
-    // Flight path in stage pixels: the jet drops in from above the screen and glides down onto its resting spot.
-    const s = stage.getBoundingClientRect();
-    const j = fly.getBoundingClientRect();
-    const P2 = { x: j.left - s.left + j.width / 2, y: j.top - s.top + j.height / 2 };
-    const P0 = { x: P2.x - s.width * (mobile ? 0.2 : 0.16), y: -j.height * 0.9 };
-    const P1 = { x: P2.x - s.width * (mobile ? 0.06 : 0.05), y: P2.y - s.height * 0.02 };
-    const at = (t: number) => {
-      const u = 1 - t;
-      return { x: u * u * P0.x + 2 * u * t * P1.x + t * t * P2.x, y: u * u * P0.y + 2 * u * t * P1.y + t * t * P2.y };
-    };
-    const tan = (t: number) => Math.atan2(2 * (1 - t) * (P1.y - P0.y) + 2 * t * (P2.y - P1.y), 2 * (1 - t) * (P1.x - P0.x) + 2 * t * (P2.x - P1.x));
+    const move = desktop ? 2.75 : 2.35; // when the camera pulls back (and the copy comes in on phones)
+    const tl = gsap.timeline({
+      defaults: { ease: 'expo.out' },
+      onComplete: () => {
+        gsap.set('.hero .fog', { visibility: 'hidden' });
+        try { sessionStorage.setItem('ff-hero', '1'); } catch {}
+      },
+    });
+    tl.to(win, { opacity: 1, scale: close, duration: 0.9, ease: 'power3.out' }, 0.05)
+      // shade up: white cloud outside, a first cool light on the wall
+      .to('.hero .shade', { yPercent: -101, duration: 1.1, ease: 'power3.inOut' }, 0.35)
+      .to('.hero .glow', { opacity: 0.35, duration: 0.9, ease: 'power2.out' }, 0.7)
+      // a little turbulence inside the cloud
+      .to('.hero .view', { keyframes: { y: [0, -3, 2, -2, 1, 0], x: [0, 1.5, -1, 1, 0, 0] }, duration: 0.8, ease: 'none' }, 0.9)
+      // breaking out of the cloud: it parts and rushes past, the sun bursts, the wall floods with colour
+      .to('.hero .fog-fill', { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, 1.25)
+      .to('.hero .fog-l', { xPercent: -75, scale: 1.6, opacity: 0, duration: 1.3, ease: 'power2.inOut' }, 1.15)
+      .to('.hero .fog-r', { xPercent: 75, scale: 1.6, opacity: 0, duration: 1.3, ease: 'power2.inOut' }, 1.15)
+      .to('.hero .sun', { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' }, 1.55)
+      .to('.hero .glow', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 1.6)
+      // the mark, traced in light bar by bar, then filled
+      .to(trace, { strokeDashoffset: 0, duration: 0.7, stagger: 0.045, ease: 'power2.inOut' }, 1.75)
+      .to('.hero .mark .fill', { opacity: 1, duration: 0.7, ease: 'power2.out' }, 2.45)
+      .to('.hero .emblem', { scale: 1, duration: 1.6, ease: 'power3.out' }, 1.75)
+      .to('.hero .trace', { opacity: 0, duration: 0.8, ease: 'power1.out' }, 2.75)
+      .fromTo('.hero .shine', { x: -40 }, { x: 150, duration: 1.1, ease: 'power2.inOut' }, 2.8)
+      // camera pulls back and the window steps aside
+      .to(win, { x: 0, y: 0, scale: 1, duration: 1.3, ease: 'power4.inOut' }, move)
+      .to('.hero h1 .w > span', { yPercent: 0, duration: 1.05, stagger: 0.055 }, move + (desktop ? 0.6 : 0))
+      .fromTo('.hero .booking > *', { y: 18 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, move + (desktop ? 1 : 0.4))
+      .fromTo('.hero .strip-data', { yPercent: 35 }, { yPercent: 0, opacity: 1, duration: 1 }, move + (desktop ? 1.1 : 0.5));
 
-
-    const flight = { p: 0 };
-    const place = () => {
-      const t = flight.p, pt = at(t);
-      // nose follows the descent and levels out to exactly 0° on landing, so the hand-off to the idle float doesn't jump
-      const rot = (tan(t) * 180) / Math.PI * 0.3 * (1 - t);
-      gsap.set(fly, { x: pt.x - P2.x, y: pt.y - P2.y, scale: 0.7 + 0.3 * t, rotation: rot });
-    };
-    place();
-    gsap.set(fly, { opacity: 0 });
-
-    // Glints carried by the wind: same path as the .streaks gust (right and slightly up, linear, fade in then out).
-    // They are born on the cabin or around the jet; the origin is read at spawn time so it follows parallax and float.
-    const sparkBox = $('.sparks');
-    const cabinImg = $('.cabin');
-    const jetImg = $('.jet');
-    const rnd = gsap.utils.random;
-    // A fixed pool of shooting stars (max 6 on screen): tiny star head + trail. Each one is born on the cabin or
-    // the jet, rides the gust direction (32cqw across / 5.5cqw up, like .streaks) off the right edge of the scene,
-    // then rests a while and comes back from a new spot.
-    const SLOPE = -0.055 / 0.32;
-    const ANGLE = (Math.atan(SLOPE) * 180) / Math.PI;
-    const track = <T extends gsap.core.Animation>(a: T) => (active.add(a), a);
-    const shoot = (el: HTMLElement) => {
-      const s = stage.getBoundingClientRect(), c = cabinImg.getBoundingClientRect(), jr = jetImg.getBoundingClientRect();
-      const a = Math.random() < 0.55
-        ? { x: c.left - s.left + c.width * rnd(0.35, 0.95), y: c.top - s.top + c.height * rnd(0.02, 0.35) }
-        : { x: jr.left - s.left + jr.width * rnd(0.05, 0.55), y: jr.top - s.top + jr.height * rnd(0.35, 0.8) };
-      const dx = s.width * 1.12 - a.x;                       // until the trail has left the scene
-      const dur = dx / (s.width * rnd(0.14, 0.18));          // steady wind speed
-      const tl: gsap.core.Timeline = track(gsap.timeline({
-        onComplete: () => {
-          active.delete(tl);
-          const wait: gsap.core.Tween = track(gsap.delayedCall(rnd(2.5, 6.5), () => { active.delete(wait); shoot(el); }));
-        },
-      }));
-      tl.set(el, { x: a.x, y: a.y, rotation: ANGLE, opacity: 0, scale: rnd(0.8, 1.15) })
-        .set(el.firstElementChild, { scaleX: 0.1 })
-        .to(el, { opacity: 1, duration: 0.3, ease: 'power1.out' }, 0)
-        .to(el.firstElementChild, { scaleX: 1, duration: 1, ease: 'power2.out' }, 0)
-        .to(el, { x: a.x + dx, y: a.y + dx * SLOPE, duration: dur, ease: 'none' }, 0);
-    };
-    const startSparks = () => {
-      for (let i = 0; i < (mobile ? 3 : 6); i++) {
-        const el = document.createElement('i');
-        el.className = 'spark';
-        el.innerHTML = '<b class="tail"></b><b class="head"></b>';
-        sparkBox.append(el);
-        const first: gsap.core.Tween = track(gsap.delayedCall(i * 0.9 + rnd(0, 0.5), () => { active.delete(first); shoot(el); }));
-      }
-    };
-
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.hero h1', { y: 30, opacity: 0, duration: 1.1 }, 0.05)
-      .from('.hero .booking > *', { y: 16, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.25)
-      .from('.hero .strip', { yPercent: 40, opacity: 0, duration: 1 }, 0.4)
-      .from('.hero .mrz span', { clipPath: 'inset(0 100% 0 0)', duration: 1.1, stagger: 0.12, ease: 'steps(44)' }, 0.8)
-      .from('.hero .sky', { opacity: 0, scale: 1.06, duration: 1.8, ease: 'power2.out' }, 0)
-      .from('.hero .cabin-box', { xPercent: mobile ? -45 : -110, duration: mobile ? 0.9 : 1.35, ease: 'expo.out' }, 0.15)
-      .from('.hero .cabin-box', { opacity: 0, duration: 0.4, ease: 'none' }, 0.15)
-      .to(fly, { opacity: 1, duration: 0.25, ease: 'none' }, 0.95)
-      .to(flight, { p: 1, duration: mobile ? 1.5 : 2.0, ease: 'power2.out', onUpdate: place }, 0.95)
-      .fromTo('.hero .flare', { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out' }, 2.7)
-      .to('.hero .flare', { scale: 1.6, opacity: 0, duration: 0.7, ease: 'power2.in' }, 3.05)
-      .add(startSparks, 2.4)
-      .add(() => {
-        if (mobile) return;
-        hero.classList.add('alive');
-        loops.push(
-          gsap.to(fly, { y: '+=9', rotation: 0.8, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
-          gsap.timeline({ repeat: -1, repeatDelay: 3.5, delay: 2 })
-            .fromTo('.hero .flare', { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out' })
-            .to('.hero .flare', { scale: 1.5, opacity: 0, duration: 0.6, ease: 'power2.in' }),
-        );
-      });
+    // Anyone who scrolls, clicks or types during the intro gets to the end quickly instead of waiting.
+    const hurry = () => { if (tl.isActive()) tl.timeScale(3.5); off(); };
+    const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const off = () => evs.forEach((e) => removeEventListener(e, hurry));
+    evs.forEach((e) => addEventListener(e, hurry, { passive: true, once: true }));
   }
 
-  /* ---------- pointer parallax: jet travels more than the cabin, clouds drift the other way ---------- */
-  if (animate && finePointer && !mobile) {
-    const layers = [
-      { el: $('.jet-par'), x: 30, y: 18 },
-      { el: $('.cabin-par'), x: 9, y: 5 },
-      { el: $('.sky'), x: -12, y: -6 },
-    ];
+  /* ---------- pointer: the window turns towards the cursor and the view shifts in depth ---------- */
+  if (!reduce && desktop && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     const tick = () => {
-      x += (tx - x) * 0.07; y += (ty - y) * 0.07;
-      for (const l of layers) l.el.style.translate = `${(x * l.x).toFixed(1)}px ${(y * l.y).toFixed(1)}px`;
+      x += (tx - x) * 0.06; y += (ty - y) * 0.06;
+      hero.style.setProperty('--px', x.toFixed(3));
+      hero.style.setProperty('--py', y.toFixed(3));
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(tick) : 0;
     };
     hero.addEventListener('pointermove', (e) => {
@@ -222,137 +224,199 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
   }
 
   /* ---------- pause every loop while the hero is off-screen ---------- */
-  new IntersectionObserver(([e]) => {
-    hero.classList.toggle('offscreen', !e.isIntersecting);
-    [...loops, ...active].forEach((l) => (e.isIntersecting ? l.resume() : l.pause()));
-  }).observe(hero);
+  new IntersectionObserver(([e]) => hero.classList.toggle('offscreen', !e.isIntersecting)).observe(hero);
 </script>
 
 <style>
   .hero {
     --pad-top: clamp(5rem, 9vh, 7rem);
+    --px: 0; --py: 0;
     position: relative; isolation: isolate; overflow: hidden;
-    /* never taller than the screen; on wide-but-short or tall tablets it stays compact */
     min-height: min(100svh, max(34rem, 72vw));
-    background: var(--studio);
+    /* a cabin at dusk: the window is the light source */
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgb(123 47 247 / .32), transparent 60%),
+      radial-gradient(60% 70% at 100% 100%, rgb(216 47 192 / .22), transparent 60%),
+      linear-gradient(180deg, #1c0b5a 0%, #140646 55%, #0f0438 100%);
     color: #fff;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 1fr auto;
+    column-gap: clamp(2rem, 5vw, 6rem);
     padding: var(--pad-top) var(--gutter) 0;
   }
 
-  /* ---------- sky ---------- */
-  .sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .sky :global(.cloud) { position: absolute; max-width: none; width: 112%; height: 100%; left: -6%; top: 0; object-fit: cover; }
-  .sky :global(.cloud-back) { opacity: .55; object-position: 50% 30%; }
-  .sky :global(.cloud-front) {
-    opacity: .42; transform: scaleX(-1); object-position: 50% 75%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 35%, #000 80%);
-            mask-image: linear-gradient(to bottom, transparent 35%, #000 80%);
-  }
-  .hero.alive .sky :global(.cloud-back) { animation: drift 70s ease-in-out infinite alternate; }
-  .hero.alive .sky :global(.cloud-front) { animation: drift-r 48s ease-in-out infinite alternate; }
-  .hero.offscreen .sky :global(.cloud) { animation-play-state: paused; }
-  @keyframes drift { to { translate: -4% 0; } }
-  @keyframes drift-r { to { translate: 4% 0; } }
+  /* before the module takes over: nothing of the final layout may show */
+  .hero:global(.ff-pre) .window,
+  .hero:global(.ff-pre) .copy,
+  .hero:global(.ff-pre) .strip-data { opacity: 0; }
 
-  /* ---------- stage: cabin + jet share one box that bleeds to the screen edges ---------- */
-  .stage {
-    grid-row: 1; grid-column: 1; position: relative; z-index: 1;
-    margin: calc(-1 * var(--pad-top)) calc(-1 * var(--gutter)) 0;
-    pointer-events: none; container-type: size;
+  /* ---------- the window ---------- */
+  .scene {
+    grid-row: 1; grid-column: 1; justify-self: center; align-self: center;
+    padding-block: clamp(1rem, 4vh, 2.5rem);
   }
-  .cabin-par, .jet-par { position: absolute; inset: 0; }
-  .cabin-par { z-index: 1; }
-  .jet-par { z-index: 2; }
-  /* the box carries the cabin's size (the intro slides it in) */
-  .cabin-box {
-    position: absolute; left: 0; bottom: 0;
-    height: min(94cqh, 50cqw); aspect-ratio: 1481 / 1310;
+  .window {
+    --wh: clamp(20rem, 62svh, 42rem);
+    position: relative; height: var(--wh); aspect-ratio: 0.72;
+    will-change: transform, opacity;
   }
-  .stage :global(.cabin) {
-    display: block; width: 100%; height: 100%;
-    filter: drop-shadow(24px 26px 30px rgb(20 0 90 / .45));
+  .glow { position: absolute; inset: -70% -110%; z-index: -1; pointer-events: none; }
+  .glow i { position: absolute; inset: 0; animation: wash 12s ease-in-out infinite; }
+  .glow .g1 { background: radial-gradient(closest-side, rgb(240 122 212 / .55), rgb(216 47 192 / .18) 45%, transparent 75%); }
+  .glow .g2 { background: radial-gradient(closest-side, rgb(185 163 248 / .55), rgb(123 47 247 / .2) 45%, transparent 75%); animation-delay: -4s; }
+  .glow .g3 { background: radial-gradient(closest-side, rgb(143 211 255 / .5), rgb(67 177 241 / .16) 45%, transparent 75%); animation-delay: -8s; }
+  @keyframes wash { 0%, 100% { opacity: 0; } 33% { opacity: 1; } 66% { opacity: 0; } }
+
+  .tilt {
+    height: 100%;
+    transform: perspective(1400px) rotateY(calc(var(--px) * 7deg)) rotateX(calc(var(--py) * -5deg));
   }
-  .jet-fly {
-    position: absolute; left: 41cqw; top: 19cqh; width: 34cqw; aspect-ratio: 1295 / 755;
+  .bezel {
+    position: relative; height: 100%; padding: 8.5%;
+    border-radius: 46% / 33%;
+    background: linear-gradient(165deg, #fdfcff 0%, #ece9f8 40%, #cfc8ea 100%);
+    box-shadow:
+      0 50px 90px -40px rgb(5 0 40 / .9),
+      0 18px 40px -20px rgb(5 0 40 / .6),
+      0 0 60px -10px rgb(240 160 230 / .35),
+      inset 0 2px 1px rgb(255 255 255 / .95),
+      inset 0 -14px 26px rgb(70 50 150 / .22);
+  }
+  .pane {
+    position: relative; height: 100%; overflow: hidden;
+    border-radius: 44% / 31%;
+    /* the recessed rim between bezel and glass */
+    box-shadow: 0 0 0 clamp(4px, .55vw, 7px) #c6bfe2, 0 0 0 clamp(5px, .65vw, 8px) rgb(255 255 255 / .7);
+    background: #3d8fe8;
+    transform: translateZ(0); /* own layer: keeps the clip cheap while the window moves */
+  }
+
+  /* ---------- the view through it ---------- */
+  .view {
+    position: absolute; inset: -5%;
+    background: linear-gradient(180deg, #2f7fe0 0%, #6f8ff3 26%, #ab95f2 46%, #e59ad9 66%, #f7b6d8 82%, #ffd9ec 100%);
+  }
+  .sun {
+    position: absolute; left: 70%; top: 60%; width: 130%; aspect-ratio: 1; translate: -50% -50%;
+    background: radial-gradient(closest-side, #fff 0%, rgb(255 244 250 / .95) 6%, rgb(255 205 236 / .55) 26%, transparent 70%);
+  }
+  .rays {
+    position: absolute; inset: -10%; border-radius: 50%; opacity: .55;
+    background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / .35) 0deg 3deg, transparent 3deg 15deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 8%, transparent 70%);
+            mask-image: radial-gradient(closest-side, #000 8%, transparent 70%);
+    animation: spin 140s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  .layer { position: absolute; inset: 0; translate: calc(var(--px) * var(--d) * -1px) calc(var(--py) * var(--d) * -.6px); }
+  .l-far { --d: 5; }
+  .l-emblem { --d: 10; }
+  .l-mid { --d: 14; }
+  .l-sea { --d: 24; }
+  .strip {
+    position: absolute; left: 0; display: flex; width: max-content;
+    animation: slide linear infinite; will-change: transform;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  }
+  .l-sea .strip { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%); mask-image: linear-gradient(180deg, transparent 0%, #000 30%); }
+  .strip :global(img) { display: block; height: 100%; width: auto; max-width: none; }
+  .strip :global(img:nth-child(2)) { transform: scaleX(-1); }
+  .l-far .strip { top: -4%; height: 60%; opacity: .5; animation-duration: 110s; }
+  .l-mid .strip { top: 46%; height: 50%; opacity: .7; animation-duration: 64s; }
+  .l-sea .strip { bottom: -14%; height: 66%; animation-duration: 36s; filter: drop-shadow(0 -6px 14px rgb(255 255 255 / .35)); }
+  @keyframes slide { to { transform: translate3d(-66.6667%, 0, 0); } }
+
+  /* the cloud of the intro: hidden unless the intro runs */
+  .fog { position: absolute; inset: 0; visibility: hidden; }
+  .fog-fill { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, #fff 0%, #f6f0ff 55%, #e9defa 100%); }
+  .fog-half {
+    position: absolute; top: -10%; bottom: -10%; width: 90%;
+    -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 92%);
+            mask-image: linear-gradient(90deg, #000 35%, transparent 92%);
+  }
+  .fog-l { left: -20%; }
+  .fog-r { right: -20%; transform: scaleX(-1); }
+  .fog-half :global(img) { width: 100%; height: 100%; object-fit: cover; max-width: none; }
+
+  .emblem {
+    position: absolute; left: 50%; top: 40%; width: 56%; translate: -50% -50%;
+  }
+  .emblem::before {
+    content: ''; position: absolute; inset: -55% -35%; z-index: -1;
+    background: radial-gradient(closest-side, rgb(255 250 254 / .7), rgb(255 240 250 / .25) 55%, transparent);
+  }
+  .mark {
+    display: block; width: 100%; height: auto; overflow: visible;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / .6)) drop-shadow(0 12px 22px rgb(60 20 160 / .3));
+    animation: hover 6s ease-in-out infinite alternate;
+  }
+  @keyframes hover { from { transform: translate3d(0, -3%, 0); } to { transform: translate3d(0, 3%, 0); } }
+  /* brand holo: the colours keep travelling through the mark */
+  #hero-holo stop { stop-color: #d82fc0; animation: holo 7.2s ease-in-out infinite; }
+  #hero-holo stop:nth-child(2) { animation-delay: -1.8s; }
+  #hero-holo stop:nth-child(3) { animation-delay: -3.6s; }
+  #hero-holo stop:nth-child(4) { animation-delay: -5.4s; }
+  @keyframes holo { 0%, 100% { stop-color: #d82fc0; } 33% { stop-color: #7b2ff7; } 66% { stop-color: #3d8fe8; } }
+  .trace { opacity: 0; }
+  .trace path {
+    fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgb(240 122 212 / .9));
+  }
+  /* a glint crosses the mark now and then */
+  .shine { animation: shine 9s ease-in-out 6s infinite; transform-box: view-box; }
+  @keyframes shine { 0% { translate: -10px 0; } 14%, 100% { translate: 190px 0; } }
+
+  /* ---------- the shade and the glass ---------- */
+  .shade {
+    position: absolute; inset: 0; z-index: 2; transform: translateY(-101%);
+    background:
+      repeating-linear-gradient(180deg, transparent 0 22px, rgb(90 70 160 / .035) 22px 23px),
+      linear-gradient(180deg, #f6f4fd 0%, #e6e2f4 100%);
+    box-shadow: 0 6px 14px rgb(20 0 80 / .25);
     will-change: transform;
   }
-  .stage :global(.jet) {
-    width: 100%; height: 100%; display: block;
-    /* aerial perspective: a touch of haze so it sits behind the type */
-    filter: saturate(.75) brightness(1.04) drop-shadow(0 24px 22px rgb(30 0 110 / .28));
+  .shade::after { /* the lip you pull */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9%;
+    background: linear-gradient(180deg, #ded9ef, #cfc8e6);
+    border-top: 1px solid rgb(255 255 255 / .8);
   }
-  /* glint on the jet's nose: soft halo + a sharp four-point star */
-  .flare {
-    position: absolute; left: 94%; top: 28%; width: 26%; aspect-ratio: 1; translate: -50% -50%;
-    opacity: 0; pointer-events: none;
-    background: radial-gradient(closest-side, #fff 0%, rgb(255 225 250 / .85) 14%, rgb(240 122 212 / .35) 40%, transparent 70%);
-    border-radius: 50%;
+  .shade i {
+    position: absolute; z-index: 1; left: 50%; bottom: 3%; width: 22%; height: 2.4%; translate: -50% 0;
+    border-radius: 99px; background: #b7aed6; box-shadow: inset 0 1px 2px rgb(40 20 110 / .35);
   }
-  .flare::after {
-    content: ''; position: absolute; inset: 0; background: #fff;
-    clip-path: polygon(50% 0, 53.5% 46.5%, 100% 50%, 53.5% 53.5%, 50% 100%, 46.5% 53.5%, 0 50%, 46.5% 46.5%);
+  .glass {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; overflow: hidden;
+    background: radial-gradient(circle at 50% 88%, rgb(30 20 90 / .35) 0 .45%, transparent .6%); /* breather hole */
+    box-shadow: inset 0 14px 30px rgb(20 0 90 / .32), inset 0 -8px 22px rgb(20 0 90 / .18), inset 0 0 0 1.5px rgb(20 0 90 / .12);
   }
-
-  /* shooting stars carried by the wind: .spark is a zero-size anchor at the head; the trail hangs behind it */
-  .sparks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-  .sparks :global(.spark) { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform, opacity; }
-  .sparks :global(.tail) {
-    position: absolute; right: 0; top: 0; translate: 0 -50%;
-    width: clamp(60px, 7cqw, 120px); height: 2px; border-radius: 2px; transform-origin: 100% 50%;
-    background: linear-gradient(90deg, transparent, rgb(255 200 244 / .45) 55%, #fff);
-  }
-  .sparks :global(.head) {
-    position: absolute; left: 0; top: 0; translate: -50% -50%;
-    width: clamp(9px, .75cqw, 13px); aspect-ratio: 1;
-  }
-  .sparks :global(.head)::before {
-    content: ''; position: absolute; inset: -90%; border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 225 250 / .85), rgb(240 122 212 / .3) 50%, transparent);
-  }
-  .sparks :global(.head)::after {
-    content: ''; position: absolute; inset: 0; background: #fff;
-    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  .glass::before { /* reflection on the pane: slides against the cursor */
+    content: ''; position: absolute; inset: -20%;
+    background: linear-gradient(118deg, rgb(255 255 255 / .28) 0%, rgb(255 255 255 / .08) 20%, transparent 31%, transparent 62%, rgb(255 255 255 / .1) 69%, transparent 78%);
+    translate: calc(var(--px) * -18px) calc(var(--py) * -10px);
   }
 
-
-  /* faint wind streaks after the intro (desktop only) */
-  .streaks { position: absolute; inset: 0; z-index: 3; overflow: hidden; opacity: 0; transition: opacity 1.2s; }
-  .hero.alive .streaks { opacity: 1; }
-  .streaks i {
-    position: absolute; height: 1.5px; width: 14cqw; border-radius: 2px;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent);
-    translate: -20cqw 0; rotate: -14deg; opacity: 0;
-  }
-  .hero.alive .streaks i { animation: gust 7s linear infinite; }
-  .hero.offscreen .streaks i { animation-play-state: paused; }
-  .streaks i:nth-child(1) { top: 24%; left: 30%; animation-delay: 0s; }
-  .streaks i:nth-child(2) { top: 42%; left: 18%; animation-delay: -2.2s; width: 10cqw; }
-  .streaks i:nth-child(3) { top: 58%; left: 36%; animation-delay: -4.1s; }
-  .streaks i:nth-child(4) { top: 12%; left: 50%; animation-delay: -5.6s; width: 8cqw; }
-  @keyframes gust {
-    0% { translate: -10cqw 3cqw; opacity: 0; }
-    15% { opacity: 1; }
-    45% { translate: 22cqw -2.5cqw; opacity: 0; }
-    100% { translate: 22cqw -2.5cqw; opacity: 0; }
-  }
+  .hero:global(.offscreen) :is(.strip, .rays, .glow i, .mark, .shine),
+  .hero:global(.offscreen) #hero-holo stop { animation-play-state: paused; }
 
   /* ---------- copy ---------- */
   .copy {
-    grid-row: 1; grid-column: 1; justify-self: end; align-self: center;
-    width: min(39vw, 40rem); padding-bottom: clamp(1.5rem, 5vh, 3.5rem); position: relative; z-index: 3;
+    grid-row: 1; grid-column: 2; align-self: center; justify-self: start;
+    width: min(100%, 40rem); padding-bottom: clamp(1.5rem, 5vh, 3.5rem); position: relative; z-index: 3;
   }
   h1 {
     margin: 0 0 clamp(1rem, min(3vw, 4svh), 2.4rem);
     font-family: var(--f-display); font-variation-settings: 'wdth' 115;
     font-weight: 880; text-transform: uppercase;
-    font-size: clamp(2.1rem, min(5.8vw, 11svh), 6.6rem); line-height: .88; letter-spacing: -.03em;
+    font-size: clamp(2.1rem, min(5.4vw, 11svh), 6.4rem); line-height: .9; letter-spacing: -.03em;
     text-wrap: balance;
-    /* the jet passes behind the headline: a tight halo hugs only the letterforms */
-    text-shadow: 0 0 1px rgb(30 8 140 / .55), 0 1px 10px rgb(40 10 160 / .55), 0 4px 34px rgb(20 0 120 / .35);
   }
+  /* each word rises out of its own line mask */
+  h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .02em .04em; margin: -.06em -.02em -.04em; }
+  h1 .w > span { display: inline-block; will-change: transform; }
 
   fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
   legend { float: left; font-family: var(--f-data); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .9); margin-right: .25rem; }
@@ -360,37 +424,37 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
   .pills input { position: absolute; opacity: 0; pointer-events: none; }
   .pill {
     display: inline-grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%;
-    border: 1.5px solid rgb(255 255 255 / .85); color: #fff; cursor: pointer;
+    border: 1.5px solid rgb(255 255 255 / .7); color: #fff; cursor: pointer;
     font-family: var(--f-data); font-size: 1rem;
-    background: rgb(40 10 150 / .18); backdrop-filter: blur(2px);
+    background: rgb(255 255 255 / .05);
     transition: background-color .35s var(--ease-out), color .35s var(--ease-out), transform .35s var(--ease-out);
   }
-  .pill:hover { transform: translateY(-2px); background: rgb(255 255 255 / .16); }
+  .pill:hover { transform: translateY(-2px); background: rgb(255 255 255 / .14); }
   .pills input:checked + .pill { background: linear-gradient(#fff, #fff) padding-box, var(--holo) border-box; color: var(--ink); border-color: transparent; }
   .pills input:focus-visible + .pill { outline: 2px solid #fff; outline-offset: 3px; }
 
-  .plan-readout { margin: 1.1rem 0 1.4rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; text-shadow: 0 1px 12px rgb(30 0 120 / .45); }
+  .plan-readout { margin: 1.1rem 0 1.4rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
   .plan-readout strong { font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 1.35rem; text-transform: uppercase; }
-  .plan-readout span { color: rgb(255 255 255 / .92); }
+  .plan-readout span { color: rgb(255 255 255 / .82); }
 
   .cta {
     display: inline-flex; align-items: center; gap: 1rem;
     padding: 1.05rem 1.6rem; border-radius: 999px; text-decoration: none;
     font-weight: 750; font-size: 1.1rem; color: var(--ink);
     border: 2px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--holo) border-box; background-size: 100% 100%, 200% 100%; background-position: 0 0, 0% 0;
-    box-shadow: 0 16px 34px -14px rgb(20 0 120 / .6);
+    box-shadow: 0 16px 40px -14px rgb(216 47 192 / .55);
     transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), color .4s var(--ease-out), background-position .9s var(--ease-out);
   }
-  .cta:hover { transform: translateY(-2px); color: var(--magenta); background-position: 0 0, 100% 0; box-shadow: 0 22px 40px -14px rgb(20 0 120 / .7); }
+  .cta:hover { transform: translateY(-2px); color: var(--magenta); background-position: 0 0, 100% 0; box-shadow: 0 22px 46px -14px rgb(216 47 192 / .7); }
   .cta-meta { font-family: var(--f-data); font-size: .8rem; font-weight: 400; padding-left: 1rem; border-left: 1px solid rgb(6 0 171 / .25); color: var(--ink-deep); }
 
   /* ---------- passport data strip ---------- */
-  .strip {
+  .strip-data {
     grid-column: 1 / -1; grid-row: 2;
     position: relative; z-index: 4;
     margin: 0 calc(-1 * var(--gutter));
     padding: 1.3rem var(--gutter) 1rem;
-    background: rgb(253 253 255 / .95);
+    background: rgb(253 253 255 / .97);
     color: var(--ink-deep);
   }
   .fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem 2rem; margin: 0 0 .8rem; }
@@ -405,39 +469,35 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
 
   /* short landscape screens (laptops 1366x768 and friends) */
   @media (max-height: 820px) and (min-width: 768px) {
+    .window { --wh: clamp(18rem, 58svh, 30rem); }
     .copy { padding-bottom: 1rem; }
     .pill { width: 3rem; height: 3rem; font-size: .92rem; }
     .plan-readout { margin: .7rem 0 1rem; }
     .cta { padding: .85rem 1.4rem; font-size: 1rem; }
-    .strip { padding-top: .9rem; padding-bottom: .7rem; }
+    .strip-data { padding-top: .9rem; padding-bottom: .7rem; }
     .fields { margin-bottom: .5rem; }
   }
-  /* tablets: still side by side, the strip folds to two columns and the MRZ goes */
   @media (max-width: 1100px) {
     .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 768px) and (max-width: 1100px) {
-    .copy { width: min(44vw, 30rem); }
-    .cabin-box { height: min(84cqh, 56cqw); }
-    .jet-fly { left: 36cqw; top: 10cqh; width: 30cqw; }
+    .hero { column-gap: 2rem; }
+    .window { --wh: min(54svh, 56vw); }
     .pill { width: 2.8rem; height: 2.8rem; font-size: .85rem; }
     .pills { gap: .35rem; }
     .mrz { display: none; }
     .cta { padding: .85rem 1.25rem; font-size: 1rem; gap: .7rem; }
   }
 
-  /* ---------- phones: stacked, lighter intro ---------- */
+  /* ---------- phones: window on top, copy below ---------- */
   @media (max-width: 767px) {
-    .hero { --pad-top: 4.5rem; grid-template-rows: auto auto auto; min-height: 0; }
-    .stage { grid-row: 1; height: calc(78vw + 1rem); margin-top: -1rem; }
-    .cabin-box { height: 92cqh; }
-    .stage :global(.cabin) { filter: drop-shadow(12px 14px 16px rgb(20 0 90 / .4)); }
-    .jet-fly { left: auto; right: -3cqw; top: 0; width: 50cqw; }
-    .stage :global(.jet) { filter: saturate(.75) brightness(1.04); }
-    .streaks { display: none; }
-    .copy { grid-row: 2; justify-self: stretch; width: auto; padding-bottom: 2rem; margin-top: .75rem; }
+    .hero { --pad-top: 4.75rem; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; min-height: 0; }
+    .scene { grid-column: 1; padding-block: .5rem 0; }
+    .window { --wh: min(104vw, 48svh, 28rem); }
+    .glow { inset: -40% -60%; }
+    .copy { grid-row: 2; grid-column: 1; justify-self: stretch; width: auto; padding-bottom: 2rem; margin-top: 1.75rem; }
     h1 { font-size: clamp(2.5rem, 11vw, 4.2rem); }
-    .strip { grid-row: 3; }
+    .strip-data { grid-row: 3; }
     .mrz { display: none; }
   }
   @media (max-width: 520px) {
@@ -448,6 +508,7 @@ const mrz2 = `${hours[0].mrz}<<${hours[1].mrz}<<<<<<<<<<<<<<<<<<<<<<<`;
     .fields { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sky :global(.cloud), .streaks i { animation: none !important; }
+    .strip, .rays, .glow i, .mark, .shine, #hero-holo stop { animation: none !important; }
+    .glow .g1 { opacity: 1; }
   }
 </style>

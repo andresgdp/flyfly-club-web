@@ -1,0 +1,83 @@
+---
+// Botón flotante "volver arriba": aparece después del primer pantallazo, sobre el botón de WhatsApp.
+// El anillo muestra cuánto de la página se ha recorrido.
+---
+<button class="to-top" type="button" aria-label="Volver al inicio de la página" data-hidden>
+  <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1" /></svg>
+  <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
+  gsap.registerPlugin(ScrollToPlugin);
+
+  const btn = document.querySelector<HTMLButtonElement>('.to-top')!;
+  const ring = btn.querySelector<SVGCircleElement>('circle')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    ring.style.strokeDashoffset = String(1 - (max > 0 ? Math.min(1, scrollY / max) : 0));
+    const show = scrollY > innerHeight * 0.9;
+    if (show !== !btn.hasAttribute('data-hidden')) btn.toggleAttribute('data-hidden', !show);
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+
+  btn.addEventListener('click', () => {
+    // focus goes back to the start of the page for keyboard and screen-reader users
+    const done = () => {
+      const start = document.getElementById('contenido') ?? document.querySelector<HTMLElement>('main');
+      if (!start) return;
+      if (!start.hasAttribute('tabindex')) start.setAttribute('tabindex', '-1');
+      start.focus({ preventScroll: true });
+    };
+    if (reduce) { scrollTo(0, 0); done(); return; }
+    gsap.to(window, {
+      scrollTo: { y: 0, autoKill: true },
+      duration: gsap.utils.clamp(0.7, 1.6, 0.5 + scrollY / 5000),
+      ease: 'power3.inOut',
+      onComplete: done,
+    });
+  });
+</script>
+
+<style>
+  .to-top {
+    --size: 3rem;
+    position: fixed; z-index: 40;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.75rem);
+    width: var(--size); height: var(--size); padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--ink); background: rgb(255 255 255 / .94);
+    box-shadow: 0 14px 28px -14px rgb(6 0 171 / .55), 0 0 0 1px rgb(6 0 171 / .08);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: opacity .35s var(--ease-out), transform .45s var(--ease-out), visibility 0s, color .3s, background-color .3s;
+  }
+  .to-top[data-hidden] {
+    opacity: 0; transform: translateY(12px) scale(.9); visibility: hidden; pointer-events: none;
+    transition: opacity .3s var(--ease-out), transform .3s var(--ease-out), visibility 0s .3s;
+  }
+  .to-top:hover { color: #fff; background: var(--magenta); }
+  .to-top:hover .arrow { transform: translateY(-2px); }
+  .to-top:focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; }
+  .arrow { grid-area: 1 / 1; transition: transform .35s var(--ease-out); }
+  .ring { grid-area: 1 / 1; width: 100%; height: 100%; rotate: -90deg; }
+  .ring circle {
+    fill: none; stroke: var(--magenta); stroke-width: 2.5; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+  }
+  .to-top:hover .ring circle { stroke: #fff; }
+  @media (max-width: 620px) {
+    .to-top { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .to-top, .to-top[data-hidden], .arrow { transition: none; }
+    .to-top[data-hidden] { transform: none; }
+  }
+</style>

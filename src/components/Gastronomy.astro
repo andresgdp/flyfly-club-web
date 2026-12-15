@@ -82,19 +82,25 @@ const picks = ['costilla', 'sandwich-roast-beef', 'soda-frutos-rojos', 'croissan
     padding: clamp(2.5rem, 4vw, 3.5rem) 0 clamp(3.5rem, 5vw, 4.5rem);
     background: linear-gradient(180deg, #fbfaff 0%, #f3effe 100%);
     border-block: 1px solid rgb(123 47 247 / .14);
+    overflow: hidden;
   }
-  .fuselage::before, .fuselage::after { /* panel seams */
-    content: ''; position: absolute; left: 0; right: 0; height: 1px; background: rgb(123 47 247 / .1);
-  }
-  .fuselage::before { top: 1rem; }
-  .fuselage::after { bottom: 2.6rem; }
   .livery { position: absolute; left: 0; right: 0; bottom: 1.4rem; height: 6px; background: var(--holo); opacity: .9; }
   .windows {
     list-style: none; margin: 0; padding: 0 var(--gutter);
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem);
+    --gap: clamp(1.25rem, 3vw, 3rem);
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gap);
     width: max(100%, 1240px); margin-inline: auto; max-width: 1600px;
   }
-  .seat { margin: 0; }
+  .seat { margin: 0; position: relative; }
+  /* fuselage panel joints between some windows: two seams with a column of rivets */
+  .seat:nth-child(2)::after, .seat:nth-child(4)::after {
+    content: ''; position: absolute; top: -12rem; bottom: -12rem; right: calc(var(--gap) / -2); width: 9px; translate: 50% 0;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(123 47 247 / .14), rgb(123 47 247 / .14)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(rgb(123 47 247 / .14), rgb(123 47 247 / .14)) 100% 0 / 1px 100% no-repeat,
+      radial-gradient(circle, rgb(123 47 247 / .3) 0 1.2px, transparent 1.7px) 50% 0 / 5px 16px repeat-y;
+  }
   .win {
     display: block; position: relative; aspect-ratio: 3 / 4.2; border-radius: 48% / 36%;
     padding: clamp(8px, .8vw, 12px);
@@ -105,11 +111,16 @@ const picks = ['costilla', 'sandwich-roast-beef', 'soda-frutos-rojos', 'croissan
   }
   .glass {
     position: absolute; inset: clamp(8px, .8vw, 12px); border-radius: 46% / 34%; overflow: hidden; background: #d9d4cc;
+    /* the recessed double rim of a cabin window */
+    box-shadow: 0 0 0 3px #ddd6f6, 0 0 0 4px rgb(255 255 255 / .9);
   }
   .glass::after { /* bezel depth + glass reflection */
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     box-shadow: inset 0 10px 22px -6px rgb(10 0 60 / .45), inset 0 0 0 1.5px rgb(10 0 60 / .12);
-    background: linear-gradient(125deg, rgb(255 255 255 / .28) 0%, rgb(255 255 255 / 0) 34%);
+    background:
+      radial-gradient(circle at 50% 91%, rgb(255 255 255 / .9) 0 1.6px, rgb(10 0 60 / .35) 2.2px 2.8px, transparent 3.2px), /* breather hole */
+      linear-gradient(125deg, rgb(255 255 255 / .28) 0%, rgb(255 255 255 / 0) 34%);
+    z-index: 2;
   }
   .glass :global(.view) {
     position: absolute; left: 0; top: -10%; width: 100%; height: 120%; object-fit: cover;
@@ -139,9 +150,11 @@ const picks = ['costilla', 'sandwich-roast-beef', 'soda-frutos-rojos', 'croissan
     .head { grid-template-columns: 1fr; }
     .windows {
       width: auto; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-      padding-bottom: .5rem; gap: 1.25rem;
+      padding-bottom: .5rem; --gap: 1.25rem;
     }
     .seat { flex: 0 0 52vw; scroll-snap-align: center; }
+    /* inside the scrolling strip the joints must not overflow it vertically */
+    .seat:nth-child(2)::after, .seat:nth-child(4)::after { top: 0; bottom: 0; }
     .shade { height: 18%; }
   }
   @media (prefers-reduced-motion: reduce) {
