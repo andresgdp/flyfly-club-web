@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import clouds from '../assets/hero/nubes.webp';
-import { LOGO_D, LOGO_VIEWBOX } from '../data/logo';
+import { LOGO_LETTERS, LOGO_MASK, LOGO_VIEWBOX } from '../data/logo';
 import { plans, hours, destinations } from '../data/site';
 const initial = plans[1];
 const reservar = `${import.meta.env.BASE_URL}reservar`;
@@ -13,8 +13,12 @@ const words = 'Despega al mundo sin salir de Cali'.split(' ');
 // One transparent cloud plate tiled as A | mirror(A) | A: the mirrored seams are invisible, so sliding the strip
 // by two tiles loops forever with no jump.
 const tiles = [0, 1, 2];
-// The mark split into its bars, so each one can be traced by light on its own.
-const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
+// Each letter is drawn by two points of light leaving the same corner in opposite directions: path a runs the
+// outline forwards, path b the same outline backwards; each draws half and they meet to close it.
+const reverse = (d: string) => {
+  const pts = d.replace(/^M|Z$/g, '').split('L');
+  return 'M' + [pts[0], ...pts.slice(1).reverse()].join('L') + 'Z';
+};
 ---
 <section class="hero" id="contenido" aria-labelledby="hero-title">
   <!-- Decide before first paint whether the intro will run, so the final layout never flashes. -->
@@ -26,10 +30,24 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
       try { seen = sessionStorage.getItem('ff-hero') === '1'; } catch (e) {}
       if (seen || /[?&]still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return;
       h.classList.add('ff-pre');
+      // The loader: the same night the intro opens on, so it hands over without a cut. Lives on <body> so it can
+      // cover the header too.
+      var l = document.createElement('div');
+      l.className = 'ff-loader';
+      l.setAttribute('aria-hidden', 'true');
+      l.innerHTML = '<div class="ff-loader-in"><span class="ff-loader-label">Preparando despegue</span><span class="ff-loader-bar"><i></i></span><span class="ff-loader-pct">000</span></div>';
+      document.body.appendChild(l);
+      document.documentElement.classList.add('ff-loading');
       // safety net: if the module never runs, show the page anyway
-      setTimeout(function () { if (!h.classList.contains('ff-run')) h.classList.remove('ff-pre'); }, 2500);
+      setTimeout(function () {
+        if (h.classList.contains('ff-run')) return;
+        h.classList.remove('ff-pre'); l.remove(); document.documentElement.classList.remove('ff-loading');
+      }, 4000);
     })();
   </script>
+
+  <!-- the night the intro starts in: it lifts as the window pulls back -->
+  <i class="night" aria-hidden="true"></i>
 
   <div class="scene">
     <div class="window">
@@ -44,35 +62,27 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
               <div class="layer l-mid"><div class="strip">{tiles.map(() => <Image src={clouds} alt="" widths={[900]} sizes="900px" quality={70} loading="eager" />)}</div></div>
               <div class="layer l-emblem">
                 <div class="emblem">
-                  <svg class="mark" viewBox={LOGO_VIEWBOX}>
-                    <defs>
-                      <linearGradient id="hero-holo" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="108" y2="74">
-                        <stop offset="0" /><stop offset=".4" /><stop offset=".72" /><stop offset="1" />
-                      </linearGradient>
-                      <linearGradient id="hero-shine" x1="0" x2="1" y1="0" y2="0">
-                        <stop offset="0" stop-color="#fff" stop-opacity="0" />
-                        <stop offset=".5" stop-color="#fff" stop-opacity=".85" />
-                        <stop offset="1" stop-color="#fff" stop-opacity="0" />
-                      </linearGradient>
-                      <clipPath id="hero-clip"><path d={LOGO_D} /></clipPath>
-                    </defs>
-                    <path class="fill" d={LOGO_D} fill="url(#hero-holo)" />
-                    <g clip-path="url(#hero-clip)"><rect class="shine" x="-40" y="-10" width="34" height="104" fill="url(#hero-shine)" transform="skewX(-18)" /></g>
-                    <g class="trace">{bars.map((d) => <path d={d} pathLength="1" />)}</g>
-                  </svg>
+                  <div class="mark">
+                    <!-- the colour: a gradient band sliding under the mark's mask (composited, no repaint) -->
+                    <div class="ink" style={`--logo-mask:${LOGO_MASK}`}>
+                      <i class="holo-turn"><i class="holo"></i></i>
+                      <i class="shine"></i>
+                    </div>
+                    <svg class="trace" viewBox={LOGO_VIEWBOX}>{LOGO_LETTERS.map((d) => (
+                      <g class="letter"><path d={d} pathLength="1" /><path d={reverse(d)} pathLength="1" /><circle class="dot" r="1.25" /><circle class="dot" r="1.25" /></g>
+                    ))}</svg>
+                  </div>
+                  <i class="flash"></i>
                 </div>
               </div>
               <div class="layer l-sea"><div class="strip">{tiles.map(() => <Image src={clouds} alt="" widths={[1344]} sizes="1344px" quality={70} loading="eager" />)}</div></div>
-              <!-- the cloud we are flying through at the start of the intro -->
-              <div class="fog">
-                <i class="fog-fill"></i>
-                <div class="fog-half fog-l"><Image src={clouds} alt="" widths={[900]} sizes="900px" quality={60} loading="eager" /></div>
-                <div class="fog-half fog-r"><Image src={clouds} alt="" widths={[900]} sizes="900px" quality={60} loading="eager" /></div>
-              </div>
+              <!-- the sky before dawn: lifts during the intro -->
+              <i class="dusk"></i>
             </div>
-            <div class="shade" aria-hidden="true"><i></i></div>
             <span class="glass" aria-hidden="true"></span>
           </div>
+          <!-- dims the whole window while it comes out of the dark -->
+          <i class="dim" aria-hidden="true"></i>
         </div>
       </div>
     </div>
@@ -138,8 +148,8 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
   });
 
   /* ---------- intro ----------
-     dark cabin → the shade rises on the inside of a cloud → we break out into the sunset and the wall lights up →
-     the mark is traced in light and fills with the brand colours → the camera pulls back and the window steps
+     night: the camera pulls back from the glass and the window comes out of the dark → the sky dawns and the wall
+     lights up → the mark is traced in white, glints once and fills with the brand colours → the window steps
      aside for the title. */
   const win = $('.window');
   const desktop = matchMedia('(min-width: 768px)').matches;
@@ -150,50 +160,79 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
     const band = $('.strip-data').getBoundingClientRect().top; // centre the window in the area above the data strip
     const dx = desktop ? h.left + h.width / 2 - (r.left + r.width / 2) : 0;
     const dy = desktop ? (h.top + band) / 2 - (r.top + r.height / 2) : 0;
-    const close = desktop ? 1.08 : 1.04; // the camera starts close to the window
+    const close = desktop ? 1.06 : 1.03; // where the pull-back settles, centred
+    const front = desktop ? 3 : 2.4; // the camera starts against the glass (kept moderate: big scales blur and stutter)
 
     const trace = hero.querySelectorAll('.trace path');
-    gsap.set(win, { x: dx, y: dy, scale: close * 0.96, opacity: 0 });
+    gsap.set(win, { x: dx, y: dy, scale: front, opacity: 0 });
+    gsap.set('.hero .night', { opacity: 1 });
+    gsap.set('.hero .dim', { opacity: 0.88 });
+    gsap.set('.hero .dusk', { opacity: 1 });
     gsap.set('.hero .glow', { opacity: 0 });
-    gsap.set('.hero .shade', { yPercent: 0 });
-    gsap.set('.hero .fog', { visibility: 'visible' });
     gsap.set('.hero .sun', { scale: 0.55, opacity: 0 });
     gsap.set('.hero .trace', { opacity: 1 });
     gsap.set(trace, { strokeDashoffset: 1 });
-    gsap.set('.hero .mark .fill', { opacity: 0 });
+    gsap.set('.hero .trace .dot', { opacity: 0 });
+    gsap.set('.hero .ink', { opacity: 0 });
     gsap.set('.hero .emblem', { scale: 0.92 });
     gsap.set('.hero h1 .w > span', { yPercent: 110 });
     gsap.set(['.hero .booking > *', '.hero .strip-data'], { opacity: 0 });
     hero.classList.add('ff-run');
     hero.classList.remove('ff-pre');
 
-    const move = desktop ? 2.75 : 2.35; // when the camera pulls back (and the copy comes in on phones)
+    // two points per letter run the outline in opposite directions, the line growing behind them, and meet
+    const drawLetters = () => {
+      const t = gsap.timeline();
+      hero.querySelectorAll<SVGGElement>('.trace .letter').forEach((g, i) => {
+        const [a, b] = g.querySelectorAll('path');
+        const dots = g.querySelectorAll<SVGCircleElement>('.dot');
+        const len = a.getTotalLength();
+        const at = (path: SVGPathElement, dot: SVGCircleElement, p: number) => {
+          const pt = path.getPointAtLength(len * p);
+          dot.setAttribute('cx', pt.x.toFixed(2)); dot.setAttribute('cy', pt.y.toFixed(2));
+        };
+        const s = { p: 0 };
+        at(a, dots[0], 0); at(b, dots[1], 0);
+        t.to(dots, { opacity: 1, duration: 0.12, ease: 'none' }, i * 0.11)
+          .to(s, {
+            p: 0.5, duration: 0.8, ease: 'power2.inOut',
+            onUpdate: () => {
+              a.style.strokeDashoffset = b.style.strokeDashoffset = String(1 - s.p);
+              at(a, dots[0], s.p); at(b, dots[1], s.p);
+            },
+          }, i * 0.11)
+          // the two points meet and spend themselves
+          .to(dots, { opacity: 0, attr: { r: 2.2 }, duration: 0.3, ease: 'power2.out' }, i * 0.11 + 0.78);
+      });
+      return t;
+    };
+
+    const move = desktop ? 3.5 : 3.2; // when the window steps aside (and the copy comes in on phones)
     const tl = gsap.timeline({
+      paused: true,
       defaults: { ease: 'expo.out' },
-      onComplete: () => {
-        gsap.set('.hero .fog', { visibility: 'hidden' });
-        try { sessionStorage.setItem('ff-hero', '1'); } catch {}
-      },
+      onComplete: () => { try { sessionStorage.setItem('ff-hero', '1'); } catch {} },
     });
-    tl.to(win, { opacity: 1, scale: close, duration: 0.9, ease: 'power3.out' }, 0.05)
-      // shade up: white cloud outside, a first cool light on the wall
-      .to('.hero .shade', { yPercent: -101, duration: 1.1, ease: 'power3.inOut' }, 0.35)
-      .to('.hero .glow', { opacity: 0.35, duration: 0.9, ease: 'power2.out' }, 0.7)
-      // a little turbulence inside the cloud
-      .to('.hero .view', { keyframes: { y: [0, -3, 2, -2, 1, 0], x: [0, 1.5, -1, 1, 0, 0] }, duration: 0.8, ease: 'none' }, 0.9)
-      // breaking out of the cloud: it parts and rushes past, the sun bursts, the wall floods with colour
-      .to('.hero .fog-fill', { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, 1.25)
-      .to('.hero .fog-l', { xPercent: -75, scale: 1.6, opacity: 0, duration: 1.3, ease: 'power2.inOut' }, 1.15)
-      .to('.hero .fog-r', { xPercent: 75, scale: 1.6, opacity: 0, duration: 1.3, ease: 'power2.inOut' }, 1.15)
-      .to('.hero .sun', { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' }, 1.55)
-      .to('.hero .glow', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 1.6)
-      // the mark, traced in light bar by bar, then filled
-      .to(trace, { strokeDashoffset: 0, duration: 0.7, stagger: 0.045, ease: 'power2.inOut' }, 1.75)
-      .to('.hero .mark .fill', { opacity: 1, duration: 0.7, ease: 'power2.out' }, 2.45)
-      .to('.hero .emblem', { scale: 1, duration: 1.6, ease: 'power3.out' }, 1.75)
-      .to('.hero .trace', { opacity: 0, duration: 0.8, ease: 'power1.out' }, 2.75)
-      .fromTo('.hero .shine', { x: -40 }, { x: 150, duration: 1.1, ease: 'power2.inOut' }, 2.8)
-      // camera pulls back and the window steps aside
+    // pull back from the glass: the window shrinks to its size while the night lifts around it
+    tl.to(win, { opacity: 1, duration: 0.35, ease: 'power1.out' }, 0)
+      .to(win, { scale: close, duration: 1.8, ease: 'power2.out' }, 0)
+      .to('.hero .night', { opacity: 0, duration: 1.6, ease: 'power2.inOut' }, 0.1)
+      .to('.hero .dim', { opacity: 0, duration: 1.3, ease: 'power2.out' }, 0.15)
+      // dawn behind the glass, together with the mark: the light lines are drawn on a still-dark sky that lifts
+      // to its colour as they close; the sun rises and the wall takes the light
+      .to('.hero .dusk', { opacity: 0, duration: 1.6, ease: 'power2.inOut' }, 1.25)
+      .to('.hero .sun', { scale: 1, opacity: 1, duration: 1.8, ease: 'power2.out' }, 1.35)
+      .to('.hero .glow', { opacity: 1, duration: 1.5, ease: 'power2.out' }, 1.45)
+      // the mark: each letter's outline drawn in white by two points, one quiet glint, then the colour fills it
+      .add(drawLetters(), 1.4)
+      .to('.hero .emblem', { scale: 1, duration: 1.8, ease: 'power3.out' }, 1.4)
+      .to('.hero .flash', { opacity: 0.55, scale: 1, duration: 0.22, ease: 'power2.out' }, 2.8)
+      .to('.hero .flash', { opacity: 0, scale: 1.12, duration: 0.6, ease: 'power2.in' }, 3.02)
+      .to(trace, { strokeWidth: 1.7, duration: 0.22, ease: 'power2.out' }, 2.8)
+      .to(trace, { strokeWidth: 1.1, duration: 0.5, ease: 'power2.inOut' }, 3.02)
+      .to('.hero .ink', { opacity: 1, duration: 0.7, ease: 'power2.out' }, 3.05)
+      .to('.hero .trace', { opacity: 0, duration: 0.8, ease: 'power1.out' }, 3.3)
+      // the window steps aside
       .to(win, { x: 0, y: 0, scale: 1, duration: 1.3, ease: 'power4.inOut' }, move)
       .to('.hero h1 .w > span', { yPercent: 0, duration: 1.05, stagger: 0.055 }, move + (desktop ? 0.6 : 0))
       .fromTo('.hero .booking > *', { y: 18 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }, move + (desktop ? 1 : 0.4))
@@ -203,7 +242,41 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
     const hurry = () => { if (tl.isActive()) tl.timeScale(3.5); off(); };
     const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
     const off = () => evs.forEach((e) => removeEventListener(e, hurry));
-    evs.forEach((e) => addEventListener(e, hurry, { passive: true, once: true }));
+
+    /* ---------- loader: the intro only starts once fonts, the hero's images (decoded) and the page load are in,
+       so nothing decodes or reflows under the animation. Lazy images further down still load on scroll. ---------- */
+    const loader = document.querySelector<HTMLElement>('.ff-loader');
+    const fill = loader?.querySelector<HTMLElement>('.ff-loader-bar i');
+    const pct = loader?.querySelector<HTMLElement>('.ff-loader-pct');
+    const imgs = [...hero.querySelectorAll('img')];
+    const tasks: Promise<unknown>[] = [
+      document.fonts.ready,
+      document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true })),
+      ...imgs.map((img) => (img.complete ? Promise.resolve() : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }))
+        .then(() => img.decode().catch(() => {}))),
+    ];
+    const shown = { v: 0 };
+    let done = 0;
+    const show = () => gsap.to(shown, {
+      v: done / tasks.length, duration: 0.5, ease: 'power2.out', overwrite: true,
+      onUpdate: () => {
+        if (fill) fill.style.transform = `scaleX(${shown.v})`;
+        if (pct) pct.textContent = String(Math.round(shown.v * 100)).padStart(3, '0');
+      },
+    });
+    tasks.forEach((t) => t.then(() => { done++; show(); }));
+
+    const start = () => {
+      done = tasks.length;
+      show().then(() => {
+        document.documentElement.classList.remove('ff-loading');
+        gsap.to(loader, { opacity: 0, duration: 0.5, ease: 'power1.inOut', onComplete: () => loader?.remove() });
+        tl.play(0);
+        evs.forEach((e) => addEventListener(e, hurry, { passive: true, once: true }));
+      });
+    };
+    // never hold the page hostage: a slow network gets the intro after 6 s regardless
+    Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 6000))]).then(start);
   }
 
   /* ---------- pointer: the window turns towards the cursor and the view shifts in depth ---------- */
@@ -329,17 +402,41 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
   .l-sea .strip { bottom: -14%; height: 66%; animation-duration: 36s; filter: drop-shadow(0 -6px 14px rgb(255 255 255 / .35)); }
   @keyframes slide { to { transform: translate3d(-66.6667%, 0, 0); } }
 
-  /* the cloud of the intro: hidden unless the intro runs */
-  .fog { position: absolute; inset: 0; visibility: hidden; }
-  .fog-fill { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, #fff 0%, #f6f0ff 55%, #e9defa 100%); }
-  .fog-half {
-    position: absolute; top: -10%; bottom: -10%; width: 90%;
-    -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 92%);
-            mask-image: linear-gradient(90deg, #000 35%, transparent 92%);
+  /* ---------- loader (created by the inline script, lives on <body>) ---------- */
+  :global(html.ff-loading) { overflow: hidden; scrollbar-gutter: stable; background: #040114; }
+  :global(.ff-loader) {
+    position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+    background: radial-gradient(80% 80% at 30% 45%, #0a0428 0%, #040114 70%);
+    color: #fff;
   }
-  .fog-l { left: -20%; }
-  .fog-r { right: -20%; transform: scaleX(-1); }
-  .fog-half :global(img) { width: 100%; height: 100%; object-fit: cover; max-width: none; }
+  :global(.ff-loader-in) { display: grid; justify-items: center; gap: .9rem; }
+  :global(.ff-loader-label), :global(.ff-loader-pct) {
+    font-family: var(--f-data); font-size: .66rem; letter-spacing: .32em; text-transform: uppercase;
+    color: rgb(255 255 255 / .62); padding-left: .32em; /* balance the trailing letter-spacing */
+  }
+  :global(.ff-loader-pct) { font-size: .62rem; color: rgb(255 255 255 / .4); font-variant-numeric: tabular-nums; }
+  :global(.ff-loader-bar) { position: relative; width: min(46vw, 13rem); height: 1px; background: rgb(255 255 255 / .14); overflow: hidden; }
+  :global(.ff-loader-bar i) {
+    position: absolute; inset: 0; transform: scaleX(0); transform-origin: 0 50%;
+    background: linear-gradient(90deg, #d82fc0, #7b2ff7 55%, #3d8fe8);
+    box-shadow: 0 0 8px rgb(216 47 192 / .6);
+  }
+
+  /* the intro's darkness, three layers: around the window, over the window, behind the glass.
+     All invisible unless the intro runs. */
+  .night {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(80% 80% at 30% 45%, #0a0428 0%, #040114 70%);
+  }
+  .hero:global(.ff-pre) .night { opacity: 1; }
+  .dim {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+    border-radius: inherit; background: #06021c;
+  }
+  .dusk {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, #050221 0%, #120a4a 55%, #2a1466 100%);
+  }
 
   .emblem {
     position: absolute; left: 50%; top: 40%; width: 56%; translate: -50% -50%;
@@ -349,45 +446,46 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
     background: radial-gradient(closest-side, rgb(255 250 254 / .7), rgb(255 240 250 / .25) 55%, transparent);
   }
   .mark {
-    display: block; width: 100%; height: auto; overflow: visible;
+    position: relative; aspect-ratio: 108.5 / 84;
     filter: drop-shadow(0 1px 0 rgb(255 255 255 / .6)) drop-shadow(0 12px 22px rgb(60 20 160 / .3));
     animation: hover 6s ease-in-out infinite alternate;
   }
   @keyframes hover { from { transform: translate3d(0, -3%, 0); } to { transform: translate3d(0, 3%, 0); } }
-  /* brand holo: the colours keep travelling through the mark */
-  #hero-holo stop { stop-color: #d82fc0; animation: holo 7.2s ease-in-out infinite; }
-  #hero-holo stop:nth-child(2) { animation-delay: -1.8s; }
-  #hero-holo stop:nth-child(3) { animation-delay: -3.6s; }
-  #hero-holo stop:nth-child(4) { animation-delay: -5.4s; }
-  @keyframes holo { 0%, 100% { stop-color: #d82fc0; } 33% { stop-color: #7b2ff7; } 66% { stop-color: #3d8fe8; } }
-  .trace { opacity: 0; }
+  /* brand holo: magenta → violet → blue keep travelling diagonally through the mark. A three-period band slides
+     by one period per cycle, so the loop is seamless; only a transform moves. */
+  .ink {
+    position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat;
+            mask: var(--logo-mask) center / 100% 100% no-repeat;
+  }
+  .holo-turn { position: absolute; inset: -50%; rotate: 32deg; }
+  .holo {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
+    background: linear-gradient(90deg, #d82fc0, #7b2ff7 11.1%, #3d8fe8 22.2%, #d82fc0 33.3%, #7b2ff7 44.4%, #3d8fe8 55.5%, #d82fc0 66.6%, #7b2ff7 77.7%, #3d8fe8 88.8%, #d82fc0);
+    animation: holo 7.2s linear infinite; will-change: transform;
+  }
+  @keyframes holo { to { transform: translate3d(-33.333%, 0, 0); } }
+  .trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px rgb(255 255 255 / .6)); }
+  .trace .dot { fill: #fff; }
   .trace path {
     fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round;
     stroke-dasharray: 1; stroke-dashoffset: 0;
-    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgb(240 122 212 / .9));
+  }
+  /* the glint between the outline and the fill: soft white bloom, no hard flash */
+  .flash {
+    position: absolute; inset: -35% -20%; pointer-events: none; opacity: 0; scale: .9;
+    background: radial-gradient(closest-side, rgb(255 255 255 / .9), rgb(255 248 254 / .35) 45%, transparent 75%);
   }
   /* a glint crosses the mark now and then */
-  .shine { animation: shine 9s ease-in-out 6s infinite; transform-box: view-box; }
-  @keyframes shine { 0% { translate: -10px 0; } 14%, 100% { translate: 190px 0; } }
+  .shine {
+    position: absolute; top: -10%; bottom: -10%; left: 0; width: 32%;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .85), rgb(255 255 255 / 0));
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    animation: shine 9s ease-in-out 6s infinite;
+  }
+  @keyframes shine { 0% { transform: translate3d(-120%, 0, 0) skewX(-18deg); } 14%, 100% { transform: translate3d(420%, 0, 0) skewX(-18deg); } }
 
-  /* ---------- the shade and the glass ---------- */
-  .shade {
-    position: absolute; inset: 0; z-index: 2; transform: translateY(-101%);
-    background:
-      repeating-linear-gradient(180deg, transparent 0 22px, rgb(90 70 160 / .035) 22px 23px),
-      linear-gradient(180deg, #f6f4fd 0%, #e6e2f4 100%);
-    box-shadow: 0 6px 14px rgb(20 0 80 / .25);
-    will-change: transform;
-  }
-  .shade::after { /* the lip you pull */
-    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 9%;
-    background: linear-gradient(180deg, #ded9ef, #cfc8e6);
-    border-top: 1px solid rgb(255 255 255 / .8);
-  }
-  .shade i {
-    position: absolute; z-index: 1; left: 50%; bottom: 3%; width: 22%; height: 2.4%; translate: -50% 0;
-    border-radius: 99px; background: #b7aed6; box-shadow: inset 0 1px 2px rgb(40 20 110 / .35);
-  }
+  /* ---------- the glass ---------- */
   .glass {
     position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; overflow: hidden;
     background: radial-gradient(circle at 50% 88%, rgb(30 20 90 / .35) 0 .45%, transparent .6%); /* breather hole */
@@ -399,8 +497,7 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
     translate: calc(var(--px) * -18px) calc(var(--py) * -10px);
   }
 
-  .hero:global(.offscreen) :is(.strip, .rays, .glow i, .mark, .shine),
-  .hero:global(.offscreen) #hero-holo stop { animation-play-state: paused; }
+  .hero:global(.offscreen) :is(.strip, .rays, .glow i, .mark, .shine, .holo) { animation-play-state: paused; }
 
   /* ---------- copy ---------- */
   .copy {
@@ -508,7 +605,7 @@ const bars = LOGO_D.split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
     .fields { grid-template-columns: 1fr 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .strip, .rays, .glow i, .mark, .shine, #hero-holo stop { animation: none !important; }
+    .strip, .rays, .glow i, .mark, .shine, .holo { animation: none !important; }
     .glow .g1 { opacity: 1; }
   }
 </style>

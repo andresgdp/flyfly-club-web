@@ -95,6 +95,5 @@ if (!reduce && !still) {
       clearProps: 'clipPath',
     });
   });
-
-  addEventListener('load', () => ScrollTrigger.refresh());
+  // ScrollTrigger refreshes itself on 'load' (autoRefreshEvents); a second manual refresh only doubled the reflow.
 }

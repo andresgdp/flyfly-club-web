@@ -1,48 +1,42 @@
 ---
-// variant: 'brand' = animated holographic gradient (light backgrounds), 'white' = solid white,
-// 'current' = currentColor. 'brand' also renders a lighter holo gradient (.lg-light, hidden by default)
-// that parents can reveal on dark backgrounds (see Header). Colours cycle magenta/violet/blue via CSS
-// (no JS); static under prefers-reduced-motion. Gradient ids are unique per instance.
-import { LOGO_D, LOGO_VIEWBOX } from '../data/logo';
+// variant: 'brand' = animated holographic colours (light backgrounds), 'white' = solid white,
+// 'current' = currentColor. 'brand' also carries a lighter holo (.lg-light, hidden by default) that parents can
+// reveal on dark backgrounds (see Header). The colours travel as a gradient band sliding under the mark's mask:
+// only a transform moves, so it runs on the compositor (animating SVG gradient stops repainted every frame).
+// Static under prefers-reduced-motion.
+import { LOGO_D, LOGO_MASK, LOGO_VIEWBOX } from '../data/logo';
 interface Props { variant?: 'brand' | 'white' | 'current'; class?: string }
 const { variant = 'brand', class: cls } = Astro.props;
-const uid = Math.random().toString(36).slice(2, 8);
-const id = `lg-${uid}`, idL = `lgl-${uid}`;
 const base = variant === 'white' ? '#fff' : 'currentColor';
-const delays = ['0s', '-1.8s', '-3.6s', '-5.4s'];
 ---
-<svg viewBox={LOGO_VIEWBOX} role="img" aria-label="Fly Fly" class:list={['logo', cls]}>
-  {variant === 'brand' ? (
-    <>
-      <defs>
-        <linearGradient id={id} class="g-dark" x1="0" y1=".15" x2="1" y2=".85">
-          {delays.map((d, i) => <stop offset={['0', '.4', '.72', '1'][i]} style={`animation-delay:${d}`} />)}
-        </linearGradient>
-        <linearGradient id={idL} class="g-light" x1="0" y1=".15" x2="1" y2=".85">
-          {delays.map((d, i) => <stop offset={['0', '.4', '.72', '1'][i]} style={`animation-delay:${d}`} />)}
-        </linearGradient>
-      </defs>
-      <path class="lg-brand" d={LOGO_D} fill={`url(#${id})`} />
-      <path class="lg-light" d={LOGO_D} fill={`url(#${idL})`} />
-    </>
-  ) : (
+{variant === 'brand' ? (
+  <span role="img" aria-label="Fly Fly" class:list={['logo', 'logo-holo', cls]} style={`--logo-mask:${LOGO_MASK}`}>
+    <i class="lg-brand"><i></i></i>
+    <i class="lg-light"><i></i></i>
+  </span>
+) : (
+  <svg viewBox={LOGO_VIEWBOX} role="img" aria-label="Fly Fly" class:list={['logo', cls]}>
     <path d={LOGO_D} style={`fill: var(--logo-fill, ${base})`} />
-  )}
-</svg>
+  </svg>
+)}
 
 <style>
-  .lg-light { display: none; }
-  .g-dark { --c1: #d82fc0; --c2: #7b2ff7; --c3: #3d8fe8; }
-  .g-light { --c1: #f59be0; --c2: #b9a0ff; --c3: #8fd3ff; }
-  stop { stop-color: var(--c1); animation: holo 7.2s ease-in-out infinite; }
-  @keyframes holo {
-    0%, 100% { stop-color: var(--c1); }
-    33% { stop-color: var(--c2); }
-    66% { stop-color: var(--c3); }
+  .logo-holo {
+    position: relative; display: inline-block; aspect-ratio: 108.5 / 84; overflow: hidden;
+    -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat;
+            mask: var(--logo-mask) center / 100% 100% no-repeat;
   }
+  /* a tilted frame holding a three-period band; sliding one period per cycle loops seamlessly */
+  .logo-holo > i { position: absolute; inset: -50%; rotate: 32deg; }
+  .logo-holo > i > i {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 200%;
+    background: linear-gradient(90deg, var(--c1), var(--c2) 11.1%, var(--c3) 22.2%, var(--c1) 33.3%, var(--c2) 44.4%, var(--c3) 55.5%, var(--c1) 66.6%, var(--c2) 77.7%, var(--c3) 88.8%, var(--c1));
+    animation: holo 7.2s linear infinite;
+  }
+  .lg-brand { --c1: #d82fc0; --c2: #7b2ff7; --c3: #3d8fe8; }
+  .lg-light { --c1: #f59be0; --c2: #b9a0ff; --c3: #8fd3ff; display: none; }
+  @keyframes holo { to { transform: translate3d(-33.333%, 0, 0); } }
   @media (prefers-reduced-motion: reduce) {
-    stop { animation: none; }
-    stop:nth-child(2) { stop-color: var(--c2); }
-    stop:nth-child(n + 3) { stop-color: var(--c3); }
+    .logo-holo > i > i { animation: none; }
   }
 </style>
