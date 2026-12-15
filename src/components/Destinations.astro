@@ -20,43 +20,38 @@ import usaP from '../assets/destinos/usa.webp';
 import espana from '../assets/destinos/espana-recorte.webp';
 import espanaP from '../assets/destinos/espana.webp';
 
-// Origen: Fly Fly Club, Cali. Coordenadas reales de cada monumento; la distancia se calcula (gran círculo).
-const CALI = { lat: 3.459, lon: -76.533 };
-const km = (lat: number, lon: number) => {
-  const r = (d: number) => (d * Math.PI) / 180;
-  const a = Math.sin(r(lat - CALI.lat) / 2) ** 2 + Math.cos(r(CALI.lat)) * Math.cos(r(lat)) * Math.sin(r(lon - CALI.lon) / 2) ** 2;
-  return Math.round(6371 * 2 * Math.asin(Math.sqrt(a)));
-};
 const fmt = (n: number, ns: string, ew: string) => `${Math.abs(n).toFixed(2)}°${n >= 0 ? ns[0] : ns[1]}`;
 const coord = (lat: number, lon: number) => `${fmt(lat, 'NS', '')} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'O'}`;
 
 const list = [
-  { slug: 'brasil', name: 'Brasil', code: 'BRA', place: 'Cristo Redentor, Río de Janeiro', lat: -22.952, lon: -43.211, img: brasil, plate: brasilP, author: 'Nico Kaiser', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio_de_Janeiro,_Brasil-crop.jpg' },
-  { slug: 'egipto', name: 'Egipto', code: 'EGY', place: 'Pirámides de Guiza', lat: 29.979, lon: 31.134, img: egipto, plate: egiptoP, author: 'Ricardo Liberato', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0/', src: 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg' },
-  { slug: 'new-york', name: 'New York', code: 'NYC', place: 'Estatua de la Libertad', lat: 40.689, lon: -74.045, img: newYork, plate: newYorkP, author: 'Jakub Hałun', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_New_York_City,_20231001_1040_0875.jpg' },
-  { slug: 'china', name: 'China', code: 'CHN', place: 'Templo del Cielo, Pekín', lat: 39.882, lon: 116.407, img: china, plate: chinaP, author: 'Balon Greyjoy', lic: 'CC0', licUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', src: 'https://commons.wikimedia.org/wiki/File:20200110_Temple_of_Heaven-1.jpg' },
-  { slug: 'colombia', name: 'Colombia', code: 'COL', place: 'Torre del Reloj, Cartagena', lat: 10.424, lon: -75.549, img: colombia, plate: colombiaP, author: 'Bernard Gagnon', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Torre_del_Reloj,_Cartagena_02.jpg' },
-  { slug: 'aruba', name: 'Aruba', code: 'ABW', place: 'Faro California', lat: 12.615, lon: -70.052, img: aruba, plate: arubaP, author: 'Seagullbayaruba, Carlos Naranjo', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:California_Lighthouse_Aruba,_CN.jpg' },
-  { slug: 'mexico', name: 'México', code: 'MEX', place: 'Chichén Itzá, Yucatán', lat: 20.684, lon: -88.568, img: mexico, plate: mexicoP, author: 'Arian Zwegers', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:El_Castillo,_Chichen_Itza_(14367088455).jpg' },
-  { slug: 'usa', name: 'USA', code: 'USA', place: 'Golden Gate, San Francisco', lat: 37.82, lon: -122.478, img: usa, plate: usaP, author: 'Radomianin', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_North_view.jpg' },
-  { slug: 'espana', name: 'España', code: 'ESP', place: 'Sagrada Familia, Barcelona', lat: 41.404, lon: 2.174, img: espana, plate: espanaP, author: 'Hendrik Manuels Stoops Lugo', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Sagrada_Familia,_December_2025,_Day.jpg' },
-].map((d) => ({ ...d, km: km(d.lat, d.lon), coord: coord(d.lat, d.lon) }));
+  { slug: 'brasil', poi: ['Pan de Azúcar', 'Playa de Copacabana', 'Estadio Maracaná', 'Cataratas del Iguazú'], name: 'Brasil', code: 'BRA', place: 'Cristo Redentor, Río de Janeiro', lat: -22.952, lon: -43.211, img: brasil, plate: brasilP, author: 'Nico Kaiser', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:Cristo_Redentor_-_Rio_de_Janeiro,_Brasil-crop.jpg' },
+  { slug: 'egipto', poi: ['Gran Esfinge', 'Río Nilo', 'Templo de Karnak, Luxor', 'Canal de Suez'], name: 'Egipto', code: 'EGY', place: 'Pirámides de Guiza', lat: 29.979, lon: 31.134, img: egipto, plate: egiptoP, author: 'Ricardo Liberato', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0/', src: 'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg' },
+  { slug: 'new-york', poi: ['Empire State Building', 'Central Park', 'Puente de Brooklyn', 'Times Square'], name: 'New York', code: 'NYC', place: 'Estatua de la Libertad', lat: 40.689, lon: -74.045, img: newYork, plate: newYorkP, author: 'Jakub Hałun', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_New_York_City,_20231001_1040_0875.jpg' },
+  { slug: 'china', poi: ['Gran Muralla', 'Ciudad Prohibida, Pekín', 'El Bund, Shanghái', 'Río Li, Guilin'], name: 'China', code: 'CHN', place: 'Templo del Cielo, Pekín', lat: 39.882, lon: 116.407, img: china, plate: chinaP, author: 'Balon Greyjoy', lic: 'CC0', licUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', src: 'https://commons.wikimedia.org/wiki/File:20200110_Temple_of_Heaven-1.jpg' },
+  { slug: 'colombia', poi: ['Ciudad amurallada, Cartagena', 'Islas del Rosario', 'Monserrate, Bogotá', 'Sierra Nevada de Santa Marta'], name: 'Colombia', code: 'COL', place: 'Torre del Reloj, Cartagena', lat: 10.424, lon: -75.549, img: colombia, plate: colombiaP, author: 'Bernard Gagnon', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Torre_del_Reloj,_Cartagena_02.jpg' },
+  { slug: 'aruba', poi: ['Eagle Beach', 'Parque Nacional Arikok', 'Oranjestad', 'Palm Beach'], name: 'Aruba', code: 'ABW', place: 'Faro California', lat: 12.615, lon: -70.052, img: aruba, plate: arubaP, author: 'Seagullbayaruba, Carlos Naranjo', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:California_Lighthouse_Aruba,_CN.jpg' },
+  { slug: 'mexico', poi: ['Tulum', 'Teotihuacán', 'Zócalo, Ciudad de México', 'Cancún'], name: 'México', code: 'MEX', place: 'Chichén Itzá, Yucatán', lat: 20.684, lon: -88.568, img: mexico, plate: mexicoP, author: 'Arian Zwegers', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0/', src: 'https://commons.wikimedia.org/wiki/File:El_Castillo,_Chichen_Itza_(14367088455).jpg' },
+  { slug: 'usa', poi: ['Alcatraz', 'Gran Cañón', 'Las Vegas', 'Hollywood, Los Ángeles'], name: 'USA', code: 'USA', place: 'Golden Gate, San Francisco', lat: 37.82, lon: -122.478, img: usa, plate: usaP, author: 'Radomianin', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge,_North_view.jpg' },
+  { slug: 'espana', poi: ['Park Güell, Barcelona', 'Alhambra, Granada', 'Palacio Real, Madrid', 'Islas Baleares'], name: 'España', code: 'ESP', place: 'Sagrada Familia, Barcelona', lat: 41.404, lon: 2.174, img: espana, plate: espanaP, author: 'Hendrik Manuels Stoops Lugo', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0/', src: 'https://commons.wikimedia.org/wiki/File:Sagrada_Familia,_December_2025,_Day.jpg' },
+].map((d) => ({ ...d, coord: coord(d.lat, d.lon) }));
 ---
 <section class="dest" id="destinos" aria-labelledby="dest-title">
   <div class="head">
     <h2 id="dest-title">Elige a dónde despegar</h2>
-    <p>Nueve destinos reales en el simulador. En los planes Piloto Pro y Piloto Master eliges aeronave y destino.</p>
+    <p>Estos son algunos de los favoritos; el simulador tiene muchos más. En los planes de 30 minutos o más (Piloto Pro y Piloto Master) eliges aeronave y destino.</p>
   </div>
 
   <div class="board">
-    <div class="picker" role="tablist" aria-label="Destinos" aria-orientation="vertical">
+    <div class="side">
+    <div class="picker" role="tablist" aria-label="Destinos destacados" aria-orientation="vertical">
       {list.map((d, i) => (
         <button role="tab" id={`tab-${d.slug}`} aria-controls={`panel-${d.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i={i}>
           <span class="code">{d.code}</span>
           <span class="nm">{d.name}</span>
-          <span class="dist">{d.km.toLocaleString('es-CO')} km</span>
         </button>
       ))}
+    </div>
+    <p class="more"><span aria-hidden="true">+</span> Y muchos destinos más en el simulador. Pregúntanos por el tuyo.</p>
     </div>
 
     <div class="stage">
@@ -72,8 +67,9 @@ const list = [
           </figure>
           <dl class="visa">
             <div><dt>Destino</dt><dd>{d.place}</dd></div>
-            <div><dt>Desde Cali</dt><dd class="num">{d.km.toLocaleString('es-CO')} km</dd></div>
+            <div><dt>Disponible en</dt><dd>Piloto Pro · Piloto Master</dd></div>
             <div><dt>Coordenadas</dt><dd class="mono">{d.coord}</dd></div>
+            <div class="poi"><dt>Puntos de interés</dt><dd><ul>{d.poi.map((x) => <li>{x}</li>)}</ul></dd></div>
           </dl>
           <Stamp class="vstamp" label={d.code} ring="FLY FLY CLUB · VISADO · CALI" seed={i + 3} />
         </article>
@@ -136,7 +132,7 @@ const list = [
   .board { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(1.5rem, 4vw, 4rem); }
   .picker { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
   .picker button {
-    all: unset; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: baseline; gap: .5rem;
+    all: unset; cursor: pointer; display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline; gap: .5rem;
     padding: .95rem .25rem; border-bottom: 1px solid var(--rule); color: var(--ink-soft); transition: color .3s, background-color .3s, padding .4s var(--ease-out);
   }
   .picker button:hover { color: var(--ink); background: rgb(6 0 171 / .04); }
@@ -145,7 +141,9 @@ const list = [
   .picker button[aria-selected='true'] .code { color: var(--magenta); font-weight: 700; }
   .code { font-family: var(--f-data); font-size: .72rem; letter-spacing: .08em; }
   .nm { font-weight: 700; font-size: 1.15rem; }
-  .dist { font-family: var(--f-data); font-size: .72rem; }
+  .side { min-width: 0; }
+  .more { margin: 1.1rem 0 0; display: flex; gap: .6rem; font-size: .95rem; line-height: 1.45; color: var(--ink-soft); }
+  .more span { font-family: var(--f-data); color: var(--magenta); font-weight: 700; }
 
   .stage { position: relative; min-height: clamp(460px, 48vw, 680px); background: var(--sheet); border-radius: var(--radius-page); border: 1px solid var(--rule); overflow: hidden; isolation: isolate; }
   .panel { position: absolute; inset: 0; }
@@ -171,8 +169,10 @@ const list = [
   .visa div { border-top: 1px solid var(--rule); padding-top: .5rem; }
   .visa dt { font-family: var(--f-data); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
   .visa dd { margin: .2rem 0 0; font-weight: 650; line-height: 1.3; }
-  .visa .num { font-family: var(--f-display); font-variation-settings: 'wdth' 112; font-weight: 850; font-size: clamp(1.6rem, 3vw, 2.4rem); color: var(--ink); }
   .visa .mono { font-family: var(--f-data); font-size: .8rem; font-weight: 400; }
+  .visa .poi ul { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .25rem; font-weight: 500; font-size: .92rem; }
+  .visa .poi li { display: flex; gap: .45rem; align-items: baseline; }
+  .visa .poi li::before { content: ''; flex: none; width: .4rem; height: .4rem; border-radius: 50%; background: var(--magenta); translate: 0 -.1em; }
   .panel :global(.vstamp) { position: absolute; right: clamp(1rem, 3vw, 2.5rem); top: clamp(1rem, 3vw, 2rem); width: clamp(110px, 12vw, 160px); z-index: 2; color: var(--magenta); transform: rotate(-9deg); }
 
   @media (max-width: 900px) {
@@ -181,11 +181,13 @@ const list = [
     .picker { flex-direction: row; overflow-x: auto; border: 0; gap: .5rem; scrollbar-width: none; }
     .picker button { grid-template-columns: auto; border: 1px solid var(--rule); border-radius: 999px; padding: .55rem 1rem; white-space: nowrap; }
     .picker button[aria-selected='true'] { padding-left: 1rem; background: var(--ink); color: #fff; box-shadow: none; }
-    .picker .code, .picker .dist { display: none; }
-    .stage { min-height: 560px; }
-    .cut { left: 4%; right: 4%; top: 8%; bottom: 32%; }
+    .picker .code { display: none; }
+    .stage { min-height: 640px; }
+    .cut { left: 4%; right: 4%; top: 6%; bottom: 40%; }
+    .visa .poi { grid-column: 1 / -1; }
+    .visa .poi ul { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: .85rem; }
+    .more { margin-top: .6rem; font-size: .88rem; }
     .visa { left: 1rem; right: 1rem; width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-    .visa .num { font-size: 1.3rem; }
     .cut figcaption { position: absolute; left: 50%; translate: -50% 0; bottom: .6rem; z-index: 3; white-space: nowrap; font-size: .66rem; color: #fff; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
   }
 </style>

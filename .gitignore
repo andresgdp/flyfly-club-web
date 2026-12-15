@@ -17,3 +17,7 @@ DOC FASE 1.md
 docs/
 .impeccable/
 PRODUCT.md
+
+# Apps Script: carpetas de subida con clasp y configuración con correos
+apps-script/.build/
+apps-script/**/Config.gs

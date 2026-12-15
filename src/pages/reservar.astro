@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Booking from '../components/Booking.astro';
+---
+<Base title="Reserva tu vuelo · Fly Fly Club Cali" description="Reserva en línea tu vuelo en los simuladores 360° de Fly Fly Club en Cali: elige quién vuela, el día y la hora disponible.">
+  <Header tone="dark" />
+  <main id="contenido">
+    <section class="intro" aria-labelledby="reservar-title">
+      <div class="intro-in">
+        <p class="kicker">Reserva en línea</p>
+        <h1 id="reservar-title">Reserva tu vuelo</h1>
+        <p class="lead">Elige quién vuela, el día y la hora. Te confirmamos por WhatsApp.</p>
+      </div>
+    </section>
+    <section class="body" aria-label="Formulario de reserva">
+      <Booking />
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .intro {
+    background: linear-gradient(to top, rgb(24 6 110 / .6), rgb(24 6 110 / .15) 55%, transparent 80%), var(--studio);
+    color: #fff; padding: clamp(8rem, 14vw, 11rem) var(--gutter) clamp(3rem, 6vw, 4.5rem);
+  }
+  .intro-in { max-width: 1440px; margin: 0 auto; }
+  .kicker { margin: 0 0 1rem; font-family: var(--f-data); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .8); }
+  h1 {
+    margin: 0 0 1rem; font-family: var(--f-display); font-variation-settings: 'wdth' 125; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(3rem, 9vw, 6rem); line-height: .85; letter-spacing: -.035em;
+  }
+  .lead { margin: 0; max-width: 34rem; font-size: 1.15rem; line-height: 1.55; color: rgb(255 255 255 / .88); }
+  .body { max-width: 1440px; margin: 0 auto; padding: clamp(3rem, 6vw, 5rem) var(--gutter) clamp(5rem, 10vw, 8rem); }
+</style>

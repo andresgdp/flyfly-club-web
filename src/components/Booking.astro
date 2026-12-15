@@ -1,0 +1,480 @@
+---
+import { plans, contact, formatCOP } from '../data/site';
+const api = import.meta.env.PUBLIC_RESERVAS_API ?? '';
+const base = import.meta.env.BASE_URL;
+const planJson = JSON.stringify(plans.map((p) => ({ id: p.id, name: p.name, sheet: p.sheet, minutes: p.minutes, price: p.price })));
+const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p.minutes} min · ${formatCOP(p.price)}` }));
+---
+<div class="booking" data-api={api} data-plans={planJson} data-wa={contact.whatsapp} data-base={base}>
+  {api ? (
+    <form id="reserva" class="steps" novalidate>
+      <fieldset class="step">
+        <legend><span class="no">01</span> ¿Quién vuela?</legend>
+        <p class="hint">Una fila por cada persona que va a volar. Cada una puede elegir su plan.</p>
+        <ol class="pilots" data-pilots></ol>
+        <button type="button" class="add" data-add>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Agregar otra persona que vuela
+        </button>
+        <p class="hint small" data-max hidden>Para grupos de más de 5 pilotos, <a href={contact.whatsapp} target="_blank" rel="noopener">escríbenos por WhatsApp</a> y armamos tu evento.</p>
+
+        <div class="guests">
+          <div>
+            <span class="label" id="acomp-label">Acompañantes que no vuelan</span>
+            <span class="hint small">Vienen con el grupo a disfrutar la sala y la gastronomía.</span>
+          </div>
+          <div class="stepper" role="group" aria-labelledby="acomp-label">
+            <button type="button" data-acomp="-1" aria-label="Quitar un acompañante">−</button>
+            <output data-acomp-n aria-live="polite">0</output>
+            <button type="button" data-acomp="1" aria-label="Agregar un acompañante">+</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="no">02</span> Elige el día</legend>
+        <p class="hint">Volamos viernes y sábado de 4:00 a 10:00 p. m. y domingos de 2:00 a 8:00 p. m.</p>
+        <div class="days" data-days role="radiogroup" aria-label="Días disponibles"><p class="loading">Cargando días…</p></div>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="no">03</span> Elige la hora</legend>
+        <ul class="legend" aria-hidden="true">
+          <li><i class="sw libre"></i>Disponible</li>
+          <li><i class="sw ocupado"></i>Ocupado</li>
+          <li><i class="sw sincupo"></i>Sin cupo para tu grupo</li>
+        </ul>
+        <div class="slots" data-slots><p class="loading">Elige un día para ver los horarios.</p></div>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="no">04</span> Tus datos</legend>
+        <div class="fields">
+          <label class="field"><span>Nombre de quien reserva</span><input name="nombre" autocomplete="name" required maxlength="80" /></label>
+          <label class="field"><span>WhatsApp</span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" required placeholder="300 123 4567" maxlength="20" /></label>
+          <label class="field"><span>Correo <em>(opcional)</em></span><input name="correo" type="email" autocomplete="email" maxlength="120" /></label>
+          <label class="field wide"><span>¿Algo que debamos saber? <em>(opcional)</em></span><textarea name="nota" rows="2" maxlength="500" placeholder="Cumpleaños, primera vez, mesa para el grupo…"></textarea></label>
+          <label class="hp" aria-hidden="true">No llenar<input name="web" tabindex="-1" autocomplete="off" /></label>
+          <label class="check wide"><input type="checkbox" name="acepta" required /><span>Autorizo a Fly Fly Club a usar estos datos para gestionar mi reserva y contactarme por WhatsApp.</span></label>
+        </div>
+      </fieldset>
+    </form>
+  ) : (
+    <div class="offline">
+      <p>La reserva en línea se activa muy pronto. Mientras tanto, reserva con nosotros por WhatsApp.</p>
+      <a class="go" href={contact.whatsapp} target="_blank" rel="noopener">Reservar por WhatsApp</a>
+    </div>
+  )}
+
+  {api && (
+    <aside class="pass" aria-labelledby="pass-title">
+      <div class="pass-in" data-pass>
+        <p class="pass-kicker" id="pass-title">Pase de abordar · Fly Fly Club</p>
+        <dl>
+          <div><dt>Fecha</dt><dd data-s-fecha>—</dd></div>
+          <div><dt>Hora</dt><dd data-s-hora>—</dd></div>
+          <div><dt>Vuelan</dt><dd data-s-vuelan>1</dd></div>
+          <div><dt>No vuelan</dt><dd data-s-acomp>0</dd></div>
+        </dl>
+        <ul class="pass-list" data-s-list></ul>
+        <p class="total"><span>Total estimado</span><b data-s-total>—</b></p>
+        <p class="pass-note">Tu reserva queda <b>pendiente</b> hasta que la confirmemos por WhatsApp.</p>
+        <p class="error" role="alert" data-error hidden></p>
+        <button class="cta" type="submit" form="reserva" data-submit>
+          <span data-submit-label>Solicitar reserva</span>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="help">¿Dudas? <a href={contact.whatsapp} target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+      </div>
+      <div class="done" data-done hidden tabindex="-1">
+        <p class="pass-kicker">Solicitud recibida</p>
+        <p class="done-id" data-done-id></p>
+        <p class="done-txt" data-done-txt></p>
+        <p>Te escribiremos por WhatsApp para confirmarla. Guarda el código por si necesitas escribirnos.</p>
+        <a class="cta" href={contact.whatsapp} target="_blank" rel="noopener"><span>Escribir por WhatsApp</span></a>
+        <p class="help"><a href={base}>Volver al inicio</a></p>
+      </div>
+    </aside>
+  )}
+
+  <template id="pilot-row">
+    <li class="pilot">
+      <span class="pn" aria-hidden="true"></span>
+      <label class="field"><span class="visually-hidden">Nombre de quien vuela</span><input data-p-nombre placeholder="Nombre de quien vuela" autocomplete="off" maxlength="60" required /></label>
+      <label class="field"><span class="visually-hidden">Plan</span>
+        <select data-p-plan>{planOptions.map((o) => <option value={o.value}>{o.label}</option>)}</select>
+      </label>
+      <button type="button" class="rm" data-rm aria-label="Quitar a esta persona">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </li>
+  </template>
+</div>
+
+<script>
+  import { asignar, huecos, hora12, hhmm, type Config, type Dia, type Piloto } from '../lib/reservas';
+
+  const root = document.querySelector<HTMLElement>('.booking')!;
+  const API = root.dataset.api!;
+  const form = root.querySelector<HTMLFormElement>('#reserva');
+  if (API && form) init(form);
+
+  function init(form: HTMLFormElement) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const sitePlans = JSON.parse(root.dataset.plans!) as { id: string; name: string; sheet: string; minutes: number; price: number }[];
+    const planName = (sheet: string) => sitePlans.find((p) => p.sheet === sheet)?.name ?? sheet;
+    const list = $('[data-pilots]');
+    const tpl = document.querySelector<HTMLTemplateElement>('#pilot-row')!;
+    const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const partes = (f: string) => { const [y, m, d] = f.split('-').map(Number); return { y, m, d, w: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+    const fechaLarga = (f: string) => { const p = partes(f); return `${DIAS_L[p.w]} ${p.d} de ${MESES[p.m - 1]}`; };
+    const cop = (n: number) => '$' + n.toLocaleString('es-CO');
+
+    let config: Config | null = null;
+    let fecha = '';
+    let hora: number | null = null;
+    let acomp = 0;
+    const dias = new Map<string, Dia>();
+
+    /* ---------- personas ---------- */
+    const pilotos = (): Piloto[] =>
+      [...list.querySelectorAll('li')].map((li) => ({
+        nombre: li.querySelector<HTMLInputElement>('[data-p-nombre]')!.value.trim(),
+        plan: li.querySelector<HTMLSelectElement>('[data-p-plan]')!.value,
+      }));
+    const maxP = () => config?.reglas.maxPilotos ?? 5;
+
+    function addPilot(plan?: string, focus = false) {
+      const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      if (plan) li.querySelector<HTMLSelectElement>('[data-p-plan]')!.value = plan;
+      list.append(li);
+      renumber();
+      if (focus) li.querySelector('input')!.focus();
+    }
+    function renumber() {
+      const lis = [...list.querySelectorAll('li')];
+      lis.forEach((li, i) => {
+        li.querySelector('.pn')!.textContent = `P${i + 1}`;
+        li.querySelector<HTMLButtonElement>('[data-rm]')!.hidden = lis.length === 1;
+      });
+      $<HTMLButtonElement>('[data-add]').hidden = lis.length >= maxP();
+      $('[data-max]').hidden = lis.length < maxP();
+      changed();
+    }
+    $('[data-add]').addEventListener('click', () => addPilot(pilotos().at(-1)?.plan, true));
+    list.addEventListener('click', (e) => {
+      const rm = (e.target as Element).closest('[data-rm]');
+      if (!rm) return;
+      const li = rm.closest('li')!;
+      const next = (li.nextElementSibling ?? li.previousElementSibling)?.querySelector('input');
+      li.remove(); renumber(); next?.focus();
+    });
+    list.addEventListener('change', changed);
+    list.addEventListener('input', summary);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-acomp]').forEach((b) =>
+      b.addEventListener('click', () => {
+        acomp = Math.max(0, Math.min(config?.reglas.maxAcomp ?? 20, acomp + Number(b.dataset.acomp)));
+        $('[data-acomp-n]').textContent = String(acomp);
+        summary();
+      }),
+    );
+
+    const fromQuery = sitePlans.find((p) => p.id === new URLSearchParams(location.search).get('plan'))?.sheet;
+    addPilot(fromQuery ?? sitePlans[1].sheet);
+
+    /* ---------- datos del servidor ---------- */
+    async function get<T>(qs: string): Promise<T> {
+      const r = await fetch(`${API}?${qs}`);
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Error');
+      return j as T;
+    }
+
+    async function loadConfig() {
+      try {
+        config = await get<Config>('accion=config');
+      } catch {
+        $('[data-days]').innerHTML = `<p class="loading">No pudimos cargar la agenda. Recarga la página o <a href="${root.dataset.wa}" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</p>`;
+        return;
+      }
+      renumber();
+      const box = $('[data-days]');
+      if (!config.fechas.length) { box.innerHTML = '<p class="loading">No hay días abiertos por ahora.</p>'; return; }
+      box.innerHTML = config.fechas.map((f) => {
+        const p = partes(f.fecha);
+        return `<label class="day"><input type="radio" name="fecha" value="${f.fecha}"><span><small>${DIAS[p.w]}</small><b>${p.d}</b><small>${MESES[p.m - 1]}</small></span>${f.nota ? `<em>${f.nota.replace(/[<>&]/g, '')}</em>` : ''}</label>`;
+      }).join('');
+      box.addEventListener('change', (e) => pickDay((e.target as HTMLInputElement).value));
+      const first = box.querySelector<HTMLInputElement>('input')!;
+      first.checked = true;
+      pickDay(first.value);
+    }
+
+    async function pickDay(f: string, fresh = false) {
+      fecha = f; hora = null;
+      const slots = $('[data-slots]');
+      if (fresh) dias.delete(f);
+      if (!dias.has(f)) {
+        slots.innerHTML = '<p class="loading">Consultando horarios…</p>';
+        try { dias.set(f, await get<Dia>(`accion=dia&fecha=${f}`)); }
+        catch { slots.innerHTML = '<p class="loading">No pudimos consultar este día. Intenta de nuevo.</p>'; return; }
+        if (fecha !== f) return;
+      }
+      renderSlots();
+    }
+
+    function renderSlots() {
+      const slots = $('[data-slots]');
+      const dia = dias.get(fecha);
+      if (!config || !dia) return;
+      const hs = huecos(dia, pilotos(), config.reglas).filter((h) => h.estado !== 'tarde');
+      if (!dia.horario) { slots.innerHTML = '<p class="loading">Ese día no hay vuelos.</p>'; return summary(); }
+      if (!hs.length) { slots.innerHTML = '<p class="loading">Ya no quedan horarios este día (reservamos con 2 horas de anticipación). Prueba otro día.</p>'; return summary(); }
+      if (hora != null && hs.find((h) => h.min === hora)?.estado !== 'libre') hora = null;
+      const etiqueta = { libre: '', ocupado: ', ocupado', sincupo: ', sin cupo para tu grupo', tarde: '' };
+      slots.innerHTML = `<div class="slot-grid" role="radiogroup" aria-label="Horas de inicio">${hs.map((h) =>
+        `<label class="slot ${h.estado}"><input type="radio" name="hora" value="${h.min}" ${h.estado !== 'libre' ? 'disabled' : ''} ${h.min === hora ? 'checked' : ''}><span>${hora12(h.min)}<span class="visually-hidden">${etiqueta[h.estado]}</span></span></label>`).join('')}</div>`;
+      if (!hs.some((h) => h.estado === 'libre')) slots.insertAdjacentHTML('beforeend', '<p class="hint">No hay cupo para tu grupo este día. Prueba otro día o reduce el número de pilotos.</p>');
+      summary();
+    }
+    $('[data-slots]').addEventListener('change', (e) => { hora = Number((e.target as HTMLInputElement).value); summary(); });
+
+    function changed() { if (fecha) renderSlots(); else summary(); }
+
+    /* ---------- resumen ---------- */
+    function summary() {
+      const ps = pilotos();
+      const precio = (plan: string) => config?.reglas.planes[plan]?.precio ?? sitePlans.find((p) => p.sheet === plan)?.price ?? 0;
+      $('[data-s-fecha]').textContent = fecha ? fechaLarga(fecha) : '—';
+      $('[data-s-hora]').textContent = hora != null ? hora12(hora) : '—';
+      $('[data-s-vuelan]').textContent = String(ps.length);
+      $('[data-s-acomp]').textContent = String(acomp);
+      $('[data-s-list]').innerHTML = ps.map((p, i) =>
+        `<li><span>${(p.nombre || `Piloto ${i + 1}`).replace(/[<>&]/g, '')}</span><span>${planName(p.plan)}</span><span>${cop(precio(p.plan))}</span></li>`).join('');
+      $('[data-s-total]').textContent = cop(ps.reduce((s, p) => s + precio(p.plan), 0));
+    }
+
+    /* ---------- enviar ---------- */
+    const err = $('[data-error]');
+    const showErr = (msg: string, el?: HTMLElement | null) => {
+      err.textContent = msg; err.hidden = false;
+      el?.focus();
+    };
+
+    form.addEventListener('input', () => { err.hidden = true; });
+    form.addEventListener('change', () => { err.hidden = true; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const ps = pilotos();
+      const fd = new FormData(form);
+      const emptyPilot = [...list.querySelectorAll<HTMLInputElement>('[data-p-nombre]')].find((i) => i.value.trim().length < 2);
+      if (emptyPilot) return showErr('Escribe el nombre de cada persona que vuela.', emptyPilot);
+      if (!fecha) return showErr('Elige un día.');
+      if (hora == null) return showErr('Elige una hora disponible.', root.querySelector<HTMLElement>('.slot.libre input'));
+      const nombre = String(fd.get('nombre') || '').trim();
+      const tel = String(fd.get('tel') || '').replace(/[^\d+]/g, '');
+      if (nombre.length < 3) return showErr('Escribe el nombre de quien reserva.', form.elements.namedItem('nombre') as HTMLElement);
+      if (!/^\+?\d{7,15}$/.test(tel)) return showErr('Revisa el número de WhatsApp.', form.elements.namedItem('tel') as HTMLElement);
+      if (!fd.get('acepta')) return showErr('Para reservar, autoriza el uso de tus datos.', form.elements.namedItem('acepta') as HTMLElement);
+      const dia = dias.get(fecha);
+      if (config && dia && !asignar(ps, hora, dia.ocupado, config.reglas)) return showErr('Esa hora ya no tiene cupo para tu grupo. Elige otra.');
+
+      const btn = $<HTMLButtonElement>('[data-submit]');
+      btn.disabled = true;
+      $('[data-submit-label]').textContent = 'Enviando…';
+      try {
+        // text/plain evita la consulta previa CORS que Apps Script no responde.
+        const r = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            fecha, hora: hhmm(hora), pilotos: ps, acomp,
+            contacto: { nombre, tel, correo: String(fd.get('correo') || '').trim() },
+            nota: String(fd.get('nota') || '').trim(), acepta: true, web: String(fd.get('web') || ''),
+          }),
+        });
+        const j = await r.json();
+        if (!j.ok) {
+          showErr(j.error || 'No pudimos registrar la reserva.');
+          if (/cupo|ocup/i.test(j.error || '')) pickDay(fecha, true);
+          return;
+        }
+        $('[data-pass]').hidden = true;
+        form.hidden = true;
+        const done = $('[data-done]');
+        $('[data-done-id]').textContent = j.id;
+        $('[data-done-txt]').textContent = `${fechaLarga(fecha)} · ${hora12(hora)} · ${ps.length} ${ps.length === 1 ? 'piloto' : 'pilotos'}${acomp ? ` + ${acomp} ${acomp === 1 ? 'acompañante' : 'acompañantes'}` : ''}`;
+        done.hidden = false;
+        root.classList.add('is-done');
+        done.focus();
+        done.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      } catch {
+        showErr('No pudimos conectar. Revisa tu internet e intenta de nuevo.');
+      } finally {
+        btn.disabled = false;
+        $('[data-submit-label]').textContent = 'Solicitar reserva';
+      }
+    });
+
+    summary();
+    loadConfig();
+  }
+</script>
+
+<style>
+  .booking { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .booking.is-done { grid-template-columns: minmax(0, 40rem); }
+
+  /* ---------- pasos ---------- */
+  .steps { display: grid; gap: clamp(2.5rem, 5vw, 3.5rem); }
+  .step { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend {
+    display: flex; align-items: baseline; gap: .9rem; width: 100%; padding: 0 0 .9rem; margin-bottom: 1.1rem; border-bottom: 2px solid var(--ink);
+    font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase;
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: .95; letter-spacing: -.015em; color: var(--ink);
+  }
+  .no { font-family: var(--f-data); font-size: .8rem; font-weight: 400; letter-spacing: .08em; color: var(--magenta); }
+  .hint { margin: 0 0 1rem; color: var(--ink-soft); }
+  .hint.small { font-size: .9rem; margin: .5rem 0 0; }
+  .hint a { color: var(--ink); font-weight: 700; }
+  .booking :global(.loading) { margin: 0; color: var(--ink-soft); }
+  .booking :global(.loading a) { color: var(--ink); font-weight: 700; }
+
+  /* personas */
+  .pilots { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .pilot { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) minmax(0, 1.1fr) 2.6rem; gap: .6rem; align-items: center; }
+  .pn { font-family: var(--f-data); font-size: .78rem; color: var(--ink-soft); text-align: center; }
+  .field { display: grid; gap: .35rem; }
+  .field > span { font-weight: 650; font-size: .95rem; }
+  .field em { font-style: normal; font-weight: 400; color: var(--ink-soft); }
+  input, select, textarea {
+    font: inherit; color: var(--ink-deep); width: 100%; min-height: 3rem;
+    padding: .7rem 1rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--sheet);
+    transition: border-color .25s var(--ease-out), box-shadow .25s var(--ease-out);
+  }
+  select { appearance: none; padding-right: 2.4rem; background: var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230600ab' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center; }
+  input:hover, select:hover, textarea:hover { border-color: var(--lilac); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgb(216 47 192 / .25); }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  .rm { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--ink-soft); cursor: pointer; display: grid; place-items: center; transition: color .25s, border-color .25s; }
+  .rm:hover { color: var(--magenta); border-color: var(--magenta); }
+  .add {
+    margin-top: .9rem; display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+    font: 700 .95rem var(--f-body); color: var(--ink); background: none; border: 1.5px dashed var(--ink); border-radius: 999px; padding: .65rem 1.1rem;
+    transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
+  }
+  .add:hover { background: var(--ink); color: #fff; border-style: solid; }
+  .add[hidden] { display: none; }
+  .guests { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+  .guests .label { display: block; font-weight: 700; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); flex: none; }
+  .stepper button { width: 2.8rem; height: 2.8rem; border: 0; background: none; font-size: 1.3rem; color: var(--ink); cursor: pointer; border-radius: 50%; }
+  .stepper button:hover { color: var(--magenta); }
+  .stepper output { min-width: 2.2rem; text-align: center; font-family: var(--f-data); font-size: 1rem; }
+
+  /* días */
+  .days { display: flex; gap: .55rem; overflow-x: auto; padding: .25rem .1rem 1rem; scrollbar-width: thin; scroll-snap-type: x proximity; }
+  .booking :global(.day) { position: relative; flex: none; scroll-snap-align: start; cursor: pointer; }
+  .booking :global(.day input) { position: absolute; opacity: 0; pointer-events: none; }
+  .booking :global(.day > span) {
+    display: grid; justify-items: center; gap: .1rem; width: 4.6rem; padding: .7rem 0; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet);
+    transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out);
+  }
+  .booking :global(.day small) { font-family: var(--f-data); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+  .booking :global(.day b) { font-family: var(--f-display); font-variation-settings: 'wdth' 110; font-weight: 850; font-size: 1.5rem; line-height: 1; color: var(--ink); }
+  .booking :global(.day em) { display: block; max-width: 4.6rem; margin-top: .3rem; font: .62rem/1.2 var(--f-data); font-style: normal; color: var(--magenta); text-align: center; }
+  .booking :global(.day:hover > span) { border-color: var(--ink); }
+  .booking :global(.day input:checked + span) { background: var(--ink); border-color: var(--ink); }
+  .booking :global(.day input:checked + span small), .booking :global(.day input:checked + span b) { color: #fff; }
+  .booking :global(.day input:focus-visible + span) { outline: 2px solid var(--magenta); outline-offset: 3px; }
+
+  /* horas */
+  .legend { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-family: var(--f-data); font-size: .7rem; color: var(--ink-soft); }
+  .legend li { display: inline-flex; align-items: center; gap: .45rem; }
+  .sw { width: 1.1rem; height: .75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet); }
+  .sw.ocupado { background: repeating-linear-gradient(135deg, var(--paper-2) 0 3px, var(--rule) 3px 5px); }
+  .sw.sincupo { border-style: dashed; border-color: var(--ink-soft); }
+  .booking :global(.slot-grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); gap: .5rem; }
+  .booking :global(.slot) { position: relative; cursor: pointer; }
+  .booking :global(.slot input) { position: absolute; opacity: 0; pointer-events: none; }
+  .booking :global(.slot > span) {
+    display: block; text-align: center; padding: .7rem .3rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--sheet);
+    font-family: var(--f-data); font-size: .82rem; color: var(--ink);
+    transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out);
+  }
+  .booking :global(.slot.libre:hover > span) { border-color: var(--ink); }
+  .booking :global(.slot input:checked + span) { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .booking :global(.slot input:focus-visible + span) { outline: 2px solid var(--magenta); outline-offset: 3px; }
+  .booking :global(.slot.ocupado), .booking :global(.slot.sincupo) { cursor: not-allowed; }
+  .booking :global(.slot.ocupado > span) { background: repeating-linear-gradient(135deg, var(--paper-2) 0 4px, transparent 4px 9px); color: var(--ink-soft); text-decoration: line-through; border-color: transparent; }
+  .booking :global(.slot.sincupo > span) { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); background: transparent; }
+  .booking :global(.slots .hint) { margin-top: 1rem; }
+
+  /* datos */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+  .wide { grid-column: 1 / -1; }
+  .check { display: flex; gap: .75rem; align-items: flex-start; font-size: .92rem; color: var(--ink-soft); cursor: pointer; }
+  .check input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: .15rem 0 0; flex: none; accent-color: var(--ink); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* ---------- pase ---------- */
+  .pass { position: sticky; top: 6rem; }
+  .pass-in, .done { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-page); padding: clamp(1.25rem, 2.4vw, 1.9rem); }
+  .pass-kicker { margin: 0 0 1.1rem; font-family: var(--f-data); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--magenta); }
+  .pass dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0 0 1.1rem; }
+  .pass dt { font-family: var(--f-data); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .pass dd { margin: .2rem 0 0; font-weight: 700; font-size: 1.02rem; color: var(--ink-deep); }
+  .pass dl div:first-child dd::first-letter { text-transform: uppercase; }
+  .pass-list { list-style: none; margin: 0; padding: .8rem 0; border-block: 1px dashed var(--rule); display: grid; gap: .45rem; font-size: .9rem; }
+  .booking :global(.pass-list li) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .75rem; }
+  .booking :global(.pass-list li span:first-child) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .booking :global(.pass-list li span:nth-child(2)) { color: var(--ink-soft); }
+  .booking :global(.pass-list li span:last-child) { font-family: var(--f-data); font-size: .8rem; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; margin: 1rem 0 .4rem; }
+  .total span { font-family: var(--f-data); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .total b { font-family: var(--f-data); font-size: 1.35rem; color: var(--magenta); }
+  .pass-note { margin: 0 0 1.2rem; font-size: .9rem; color: var(--ink-soft); }
+  .error { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 14px; background: rgb(216 47 192 / .09); color: #9b1586; font-weight: 600; font-size: .92rem; }
+  .cta {
+    width: 100%; display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer;
+    padding: 1.05rem 1.6rem; border-radius: 999px; text-decoration: none;
+    font: 750 1.1rem var(--f-body); color: var(--ink);
+    border: 2px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--holo) border-box; background-size: 100% 100%, 200% 100%; background-position: 0 0, 0% 0;
+    box-shadow: 0 16px 34px -14px rgb(20 0 120 / .6);
+    transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), color .4s var(--ease-out), background-position .9s var(--ease-out);
+  }
+  .cta:hover { transform: translateY(-2px); color: var(--magenta); background-position: 0 0, 100% 0; box-shadow: 0 22px 40px -14px rgb(20 0 120 / .7); }
+  .cta:disabled { opacity: .6; cursor: progress; transform: none; }
+  .help { margin: 1rem 0 0; text-align: center; font-size: .9rem; color: var(--ink-soft); }
+  .help a { color: var(--ink); font-weight: 700; }
+  .done { outline: none; }
+  .done-id { margin: 0; font-family: var(--f-data); font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--ink); letter-spacing: .04em; }
+  .done-txt { font-weight: 700; margin: .4rem 0 1rem; }
+  .done-txt::first-letter { text-transform: uppercase; }
+  .done .cta { margin-top: .5rem; }
+
+  .offline { grid-column: 1 / -1; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-page); padding: clamp(1.5rem, 3vw, 2.5rem); max-width: 40rem; }
+  .offline p { margin: 0 0 1.25rem; font-size: 1.1rem; }
+  .go { display: inline-flex; padding: .9rem 1.4rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 750; text-decoration: none; transition: background-color .3s, transform .3s var(--ease-out); }
+  .go:hover { background: var(--magenta); transform: translateY(-2px); }
+
+  @media (max-width: 900px) {
+    .booking { grid-template-columns: 1fr; }
+    .pass { position: static; }
+  }
+  @media (max-width: 620px) {
+    .pilot { grid-template-columns: 1.8rem minmax(0, 1fr) 2.6rem; }
+    .pilot .field:nth-of-type(2) { grid-column: 2 / 4; }
+    .pilot .rm { grid-row: 1; grid-column: 3; }
+    .fields { grid-template-columns: 1fr; }
+    .guests { flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta, .cta:hover, .go:hover { transition: none; transform: none; }
+  }
+</style>

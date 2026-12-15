@@ -22,15 +22,17 @@ export type Plan = {
   name: string;
   minutes: number;
   price: number;
+  /** Nombre exacto del plan en la hoja de reservas (pestaña Configuración). */
+  sheet: string;
   line: string;
   detail: string;
 };
 
 export const plans: Plan[] = [
-  { id: '01', name: 'Vuelo Express', minutes: 5, price: 30000, line: 'Tu primera escala puede empezar aquí.', detail: 'Vuelo del día · Aeronave Cessna' },
-  { id: '02', name: 'Vuelo Prueba', minutes: 15, price: 45000, line: 'Más tiempo para desconectarte de lo de siempre.', detail: 'Vuelo del día · Aeronave Cessna' },
-  { id: '03', name: 'Piloto Pro', minutes: 30, price: 60000, line: 'Aquí empiezas a elegir tu propia ruta.', detail: 'Primera vez: 10 min de prueba en Cessna; después eliges aeronave y destino' },
-  { id: '04', name: 'Piloto Master', minutes: 60, price: 90000, line: 'Una hora para dejar todo lo demás en tierra.', detail: 'Primera vez: prueba inicial en Cessna; después eliges aeronave y destino' },
+  { id: '01', name: 'Vuelo Express', minutes: 5, price: 30000, sheet: 'Despegue Express', line: 'Tu primera escala puede empezar aquí.', detail: 'Vuelo del día · Aeronave Cessna' },
+  { id: '02', name: 'Vuelo Prueba', minutes: 15, price: 45000, sheet: 'Vuelo de Prueba', line: 'Más tiempo para desconectarte de lo de siempre.', detail: 'Vuelo del día · Aeronave Cessna' },
+  { id: '03', name: 'Piloto Pro', minutes: 30, price: 60000, sheet: 'Piloto Pro', line: 'Aquí empiezas a elegir tu propia ruta.', detail: 'Primera vez: 10 min de prueba en Cessna; después eliges aeronave y destino' },
+  { id: '04', name: 'Piloto Master', minutes: 60, price: 90000, sheet: 'Piloto Master', line: 'Una hora para dejar todo lo demás en tierra.', detail: 'Primera vez: prueba inicial en Cessna; después eliges aeronave y destino' },
 ];
 
 export const destinations = ['Brasil', 'Egipto', 'New York', 'China', 'Colombia', 'Aruba', 'México', 'USA', 'España'];

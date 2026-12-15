@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
   <div class="top">
     <a href={base} class="brand" aria-label="Fly Fly Club, inicio"><Logo variant="white" /></a>
     <p class="claim">Nos vemos en la pista.</p>
-    <a class="cta" href={contact.whatsapp} target="_blank" rel="noopener">Reservar por WhatsApp</a>
+    <a class="cta" href={`${base}reservar`}>Reservar en línea</a>
   </div>
   <div class="cols">
     <div>
@@ -19,7 +19,7 @@ const year = new Date().getFullYear();
     <div>
       <h2>Contacto</h2>
       <p><a href={contact.phoneHref}>{contact.phoneDisplay}</a></p>
-      <p><a href={contact.whatsapp} target="_blank" rel="noopener">WhatsApp</a></p>
+      <p><a href={contact.whatsapp} target="_blank" rel="noopener">WhatsApp · dudas y eventos</a></p>
     </div>
     <div>
       <h2>Síguenos</h2>
@@ -29,6 +29,7 @@ const year = new Date().getFullYear();
     </div>
     <div>
       <h2>Explora</h2>
+      <p><a href={`${base}reservar`}>Reservar</a></p>
       <p><a href={`${base}#planes`}>Planes</a></p>
       <p><a href={`${base}menu`}>La carta</a></p>
       <p><a href={`${base}#eventos`}>Eventos</a></p>

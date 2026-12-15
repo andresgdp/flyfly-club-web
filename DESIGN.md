@@ -261,7 +261,8 @@ Lenguaje de documento con esquinas suaves: hoja de visado y mapas con `clamp(14p
 - **Tinta:** fondo ultramar, texto blanco; hover a magenta y sube 2px.
 - **Sobre oscuro:** fondo blanco, texto ultramar; hover a rosa con texto navy.
 - **Ghost sobre oscuro:** transparente, borde blanco al 40%; hover borde blanco.
-- **Reservar del header:** contorno de 1.5px en `currentColor` con icono de WhatsApp; hover relleno ultramar.
+- **Reservar del header:** contorno de 1.5px en `currentColor` con icono de calendario; lleva a `/reservar`; hover relleno ultramar.
+- **WhatsApp flotante:** píldora ultramar fija abajo a la derecha ("¿Dudas? Escríbenos"; solo icono bajo 620px); WhatsApp es canal de soporte y consultas, no de reserva.
 
 ### Chips
 - **Maniobras del simulador:** píldora con contorno blanco al 55%; seleccionada en rosa sólido con texto violeta noche. Grupo `radiogroup` con flechas.
@@ -287,7 +288,7 @@ Lenguaje de documento con esquinas suaves: hoja de visado y mapas con `clamp(14p
 SVG circular de doble anillo con texto en anillo (Martian Mono), avión central y código o ciudad en Archivo 800. Un filtro de turbulencia desplaza el trazo y perfora la tinta para que se lea estampado. Toma el color de `currentColor`: blanco al 92% en el hero (girado −14°), magenta en destinos (girado −9°). Se estampa escalando desde 1.7–1.8 con `power4.in` en unos 0.3–0.5s.
 
 ### Tabs de destino
-Lista vertical de nueve pestañas (código ISO en mono, nombre, distancia desde Cali en km calculada por gran círculo). Al cambiar: el panel saliente sube y se desvanece (0.28s), entra la palabra póster deslizándose, el recorte sube desde 120px, los datos se escalonan y el sello se estampa. Flechas, Inicio y Fin navegan. Cada foto lleva crédito de autor y licencia CC enlazados.
+Lista vertical de nueve pestañas destacadas (código ISO en mono y nombre), seguida de la nota "Y muchos destinos más". Los vuelos no salen necesariamente de Cali: no se muestran distancias. Cada panel lista destino, planes que permiten elegirlo, coordenadas y cuatro puntos de interés. Al cambiar: el panel saliente sube y se desvanece (0.28s), entra la palabra póster deslizándose, el recorte sube desde 120px, los datos se escalonan y el sello se estampa. Flechas, Inicio y Fin navegan. Cada foto lleva crédito de autor y licencia CC enlazados.
 
 ### Planes por tamaño
 Lista de cuatro filas a sangre en luz de estudio, de mayor a menor; el tamaño del nombre es proporcional a la duración (`--s`: 0.42, 0.56, 0.76, 1). Precio y duración en mono; "Reservar →" aparece al pasar el cursor.
