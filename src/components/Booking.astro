@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 const planJson = JSON.stringify(plans.map((p) => ({ id: p.id, name: p.name, sheet: p.sheet, minutes: p.minutes, price: p.price })));
 const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p.minutes} min · ${formatCOP(p.price)}` }));
 ---
-<div class="booking" data-api={api} data-plans={planJson} data-wa={contact.whatsapp} data-base={base}>
+<div class="booking" data-api={api} data-plans={planJson} data-wa={contact.whatsapp} data-base={base} data-dir={contact.address}>
   {api ? (
     <form id="reserva" class="steps" novalidate>
       <fieldset class="step">
@@ -91,10 +91,35 @@ const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p
         <p class="done-id" data-done-id></p>
         <p class="done-txt" data-done-txt></p>
         <p>Te escribiremos por WhatsApp para confirmarla. Guarda el código por si necesitas escribirnos.</p>
-        <a class="cta" href={contact.whatsapp} target="_blank" rel="noopener"><span>Escribir por WhatsApp</span></a>
-        <p class="help"><a href={base}>Volver al inicio</a></p>
+        <button type="button" class="cta" data-tk-open><span>Ver mi pase de abordar</span></button>
+        <p class="help"><a href={contact.whatsapp} target="_blank" rel="noopener">Escribir por WhatsApp</a> · <a href={base}>Volver al inicio</a></p>
       </div>
     </aside>
+  )}
+
+  {api && (
+    <dialog class="tk" data-tk aria-labelledby="tk-title" aria-describedby="tk-desc">
+      <div class="tk-in">
+        <header class="tk-head">
+          <div>
+            <p class="pass-kicker">Solicitud recibida</p>
+            <h2 id="tk-title">Tu pase de abordar</h2>
+          </div>
+          <button type="button" class="tk-x" data-tk-close aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div class="tk-img" data-tk-img><p class="loading">Preparando tu pase…</p></div>
+        <p class="tk-desc" id="tk-desc">Queda <b>pendiente</b> hasta que te confirmemos por WhatsApp. Descárgalo y presenta el código <b data-tk-id></b> al llegar.</p>
+        <div class="tk-actions">
+          <button type="button" class="cta" data-tk-pdf disabled>
+            <span data-tk-pdf-label>Descargar PDF</span>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="tk-wa" href={contact.whatsapp} target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </dialog>
   )}
 
   <template id="pilot-row">
@@ -113,6 +138,7 @@ const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p
 
 <script>
   import { asignar, huecos, hora12, hhmm, type Config, type Dia, type Piloto } from '../lib/reservas';
+  import { dibujarTiquete, tiqueteAPdf, type DatosTiquete } from '../lib/tiquete';
 
   const root = document.querySelector<HTMLElement>('.booking')!;
   const API = root.dataset.api!;
@@ -311,8 +337,19 @@ const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p
         $('[data-done-txt]').textContent = `${fechaLarga(fecha)} · ${hora12(hora)} · ${ps.length} ${ps.length === 1 ? 'piloto' : 'pilotos'}${acomp ? ` + ${acomp} ${acomp === 1 ? 'acompañante' : 'acompañantes'}` : ''}`;
         done.hidden = false;
         root.classList.add('is-done');
-        done.focus();
-        done.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        done.scrollIntoView({ behavior: 'auto', block: 'start' });
+        const minutos = (plan: string) => config?.reglas.planes[plan]?.min ?? sitePlans.find((p) => p.sheet === plan)?.minutes ?? 0;
+        abrirTiquete({
+          id: j.id,
+          fechaLarga: fechaLarga(fecha),
+          hora: hora12(hora),
+          titular: nombre,
+          pilotos: ps.map((p) => ({ nombre: p.nombre, plan: planName(p.plan), min: minutos(p.plan) })),
+          acomp,
+          total: cop(Number(j.total) || 0),
+          eligeDestino: ps.some((p) => ['03', '04'].includes(sitePlans.find((x) => x.sheet === p.plan)?.id ?? '')),
+          direccion: root.dataset.dir || '',
+        });
       } catch {
         showErr('No pudimos conectar. Revisa tu internet e intenta de nuevo.');
       } finally {
@@ -320,6 +357,47 @@ const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p
         $('[data-submit-label]').textContent = 'Solicitar reserva';
       }
     });
+
+    /* ---------- pase de abordar (popup + PDF) ---------- */
+    const dlg = $<HTMLDialogElement>('[data-tk]');
+    const pdfBtn = $<HTMLButtonElement>('[data-tk-pdf]');
+    let pdf: { blob: Blob; nombre: string } | null = null;
+
+    async function abrirTiquete(d: DatosTiquete) {
+      pdf = null;
+      pdfBtn.disabled = true;
+      $('[data-tk-id]').textContent = d.id;
+      const box = $('[data-tk-img]');
+      box.innerHTML = '<p class="loading">Preparando tu pase…</p>';
+      dlg.showModal();
+      try {
+        const cv = await dibujarTiquete(d);
+        const img = new Image();
+        img.src = cv.toDataURL('image/png');
+        img.width = cv.width / 2;
+        img.height = cv.height / 2;
+        img.alt = `Pase de abordar Fly Fly Club. Código ${d.id}. ${d.fechaLarga}, ${d.hora}. A nombre de ${d.titular}. `
+          + d.pilotos.map((p, i) => `Piloto ${i + 1}: ${p.nombre}, ${p.plan}`).join('. ')
+          + `. Acompañantes que no vuelan: ${d.acomp}. Total estimado ${d.total}. Pendiente de confirmación.`;
+        box.replaceChildren(img);
+        pdf = { blob: await tiqueteAPdf(cv), nombre: `FlyFly-pase-${d.id}.pdf` };
+        pdfBtn.disabled = false;
+      } catch {
+        box.innerHTML = `<p class="loading">No pudimos generar el pase, pero tu reserva quedó registrada con el código <b>${d.id.replace(/[<>&]/g, '')}</b>.</p>`;
+      }
+    }
+
+    pdfBtn.addEventListener('click', () => {
+      if (!pdf) return;
+      const url = URL.createObjectURL(pdf.blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: pdf.nombre });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+    $('[data-tk-close]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => $('[data-done]').focus());
+    $('[data-tk-open]').addEventListener('click', () => dlg.showModal());
 
     summary();
     loadConfig();
@@ -457,6 +535,31 @@ const planOptions = plans.map((p) => ({ value: p.sheet, label: `${p.name} · ${p
   .done-txt { font-weight: 700; margin: .4rem 0 1rem; }
   .done-txt::first-letter { text-transform: uppercase; }
   .done .cta { margin-top: .5rem; }
+
+  /* ---------- popup del pase ---------- */
+  .tk {
+    width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; border-radius: var(--radius-page);
+    background: var(--paper); color: var(--ink-deep); box-shadow: 0 40px 90px -30px rgb(0 3 61 / .7); overflow: auto; overscroll-behavior: contain;
+  }
+  .tk::backdrop { background: rgb(0 3 61 / .62); backdrop-filter: blur(4px); }
+  .tk[open] { animation: tk-in .5s var(--ease-out); }
+  .tk[open]::backdrop { animation: tk-fade .4s var(--ease-out); }
+  @keyframes tk-in { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  @keyframes tk-fade { from { opacity: 0; } }
+  .tk-in { padding: clamp(1.1rem, 3vw, 1.6rem); display: grid; gap: 1rem; }
+  .tk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+  .tk-head .pass-kicker { margin-bottom: .35rem; }
+  .tk h2 { margin: 0; font-family: var(--f-display); font-variation-settings: 'wdth' 115; font-weight: 880; text-transform: uppercase; font-size: clamp(1.5rem, 4vw, 2rem); line-height: .95; color: var(--ink); }
+  .tk-x { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: color .25s, border-color .25s; }
+  .tk-x:hover { color: var(--magenta); border-color: var(--magenta); }
+  .tk-img { min-height: 12rem; display: grid; place-items: center; }
+  .tk-img :global(img) { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 30px rgb(20 0 120 / .28)); }
+  .tk-desc { margin: 0; font-size: .95rem; color: var(--ink-soft); }
+  .tk-desc b { color: var(--ink-deep); }
+  .tk-desc [data-tk-id] { font-family: var(--f-data); font-weight: 500; color: var(--magenta); }
+  .tk-actions { display: grid; gap: .8rem; justify-items: center; }
+  .tk-wa { color: var(--ink); font-weight: 700; font-size: .95rem; }
+  @media (prefers-reduced-motion: reduce) { .tk[open], .tk[open]::backdrop { animation: none; } }
 
   .offline { grid-column: 1 / -1; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius-page); padding: clamp(1.5rem, 3vw, 2.5rem); max-width: 40rem; }
   .offline p { margin: 0 0 1.25rem; font-size: 1.1rem; }
